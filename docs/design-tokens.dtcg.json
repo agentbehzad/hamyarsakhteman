@@ -1,0 +1,475 @@
+{
+  "$description": "HamyarSakhteman design tokens — exported from src/design/tokens.ts (single source of truth). Phase 3 OMEGA.",
+  "color": {
+    "light": {
+      "$description": "Light theme — mirrors globals.css :root",
+      "background": {
+        "$value": "#f7f9fa",
+        "$type": "color"
+      },
+      "foreground": {
+        "$value": "#1a2b32",
+        "$type": "color"
+      },
+      "card": {
+        "$value": "#ffffff",
+        "$type": "color"
+      },
+      "card-foreground": {
+        "$value": "#1a2b32",
+        "$type": "color"
+      },
+      "popover": {
+        "$value": "#ffffff",
+        "$type": "color"
+      },
+      "popover-foreground": {
+        "$value": "#1a2b32",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#1e5f74",
+        "$type": "color"
+      },
+      "primary-foreground": {
+        "$value": "#ffffff",
+        "$type": "color"
+      },
+      "secondary": {
+        "$value": "#e8f0f2",
+        "$type": "color"
+      },
+      "secondary-foreground": {
+        "$value": "#163f4d",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#eef2f4",
+        "$type": "color"
+      },
+      "muted-foreground": {
+        "$value": "#5b6b73",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#f59e0b",
+        "$type": "color"
+      },
+      "accent-foreground": {
+        "$value": "#422f07",
+        "$type": "color"
+      },
+      "destructive": {
+        "$value": "#dc2626",
+        "$type": "color"
+      },
+      "destructive-foreground": {
+        "$value": "#ffffff",
+        "$type": "color"
+      },
+      "success": {
+        "$value": "#15803d",
+        "$type": "color"
+      },
+      "success-foreground": {
+        "$value": "#ffffff",
+        "$type": "color"
+      },
+      "warning": {
+        "$value": "#b45309",
+        "$type": "color"
+      },
+      "warning-foreground": {
+        "$value": "#ffffff",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "#dde6ea",
+        "$type": "color"
+      },
+      "input": {
+        "$value": "#cfdde3",
+        "$type": "color"
+      },
+      "ring": {
+        "$value": "#1e5f74",
+        "$type": "color"
+      },
+      "mat-primary": {
+        "$value": "#9a3412",
+        "$type": "color"
+      },
+      "mat-strong": {
+        "$value": "#c2410c",
+        "$type": "color"
+      },
+      "mat-accent": {
+        "$value": "#ea580c",
+        "$type": "color"
+      },
+      "mat-ink": {
+        "$value": "#7c2d12",
+        "$type": "color"
+      },
+      "mat-surface": {
+        "$value": "#fff7ed",
+        "$type": "color"
+      },
+      "mat-border": {
+        "$value": "#fed7aa",
+        "$type": "color"
+      },
+      "mat-muted": {
+        "$value": "#ffedd5",
+        "$type": "color"
+      },
+      "chart-1": {
+        "$value": "#1e5f74",
+        "$type": "color"
+      },
+      "chart-2": {
+        "$value": "#f59e0b",
+        "$type": "color"
+      },
+      "chart-3": {
+        "$value": "#16a34a",
+        "$type": "color"
+      },
+      "chart-4": {
+        "$value": "#7c3aed",
+        "$type": "color"
+      },
+      "chart-5": {
+        "$value": "#0891b2",
+        "$type": "color"
+      },
+      "sidebar": {
+        "$value": "#ffffff",
+        "$type": "color"
+      },
+      "sidebar-foreground": {
+        "$value": "#1a2b32",
+        "$type": "color"
+      },
+      "sidebar-primary": {
+        "$value": "#1e5f74",
+        "$type": "color"
+      },
+      "sidebar-primary-foreground": {
+        "$value": "#ffffff",
+        "$type": "color"
+      },
+      "sidebar-accent": {
+        "$value": "#e8f0f2",
+        "$type": "color"
+      },
+      "sidebar-accent-foreground": {
+        "$value": "#163f4d",
+        "$type": "color"
+      },
+      "sidebar-border": {
+        "$value": "#dde6ea",
+        "$type": "color"
+      },
+      "sidebar-ring": {
+        "$value": "#1e5f74",
+        "$type": "color"
+      },
+      "scrollbar-thumb": {
+        "$value": "#b9c9d1",
+        "$type": "color"
+      },
+      "scrollbar-thumb-hover": {
+        "$value": "#8fa7b2",
+        "$type": "color"
+      },
+      "scrollbar-slim": {
+        "$value": "#b9cbd3",
+        "$type": "color"
+      }
+    },
+    "dark": {
+      "$description": "Dark theme — mirrors globals.css .dark",
+      "background": {
+        "$value": "#0f1a1f",
+        "$type": "color"
+      },
+      "foreground": {
+        "$value": "#e8f0f2",
+        "$type": "color"
+      },
+      "card": {
+        "$value": "#16242b",
+        "$type": "color"
+      },
+      "card-foreground": {
+        "$value": "#e8f0f2",
+        "$type": "color"
+      },
+      "popover": {
+        "$value": "#16242b",
+        "$type": "color"
+      },
+      "popover-foreground": {
+        "$value": "#e8f0f2",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#4d9ab3",
+        "$type": "color"
+      },
+      "primary-foreground": {
+        "$value": "#081418",
+        "$type": "color"
+      },
+      "secondary": {
+        "$value": "#1d313a",
+        "$type": "color"
+      },
+      "secondary-foreground": {
+        "$value": "#cfe0e6",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#1d313a",
+        "$type": "color"
+      },
+      "muted-foreground": {
+        "$value": "#93a7b0",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#f59e0b",
+        "$type": "color"
+      },
+      "accent-foreground": {
+        "$value": "#201403",
+        "$type": "color"
+      },
+      "destructive": {
+        "$value": "#dc2626",
+        "$type": "color"
+      },
+      "destructive-foreground": {
+        "$value": "#ffffff",
+        "$type": "color"
+      },
+      "success": {
+        "$value": "#22c55e",
+        "$type": "color"
+      },
+      "success-foreground": {
+        "$value": "#052e12",
+        "$type": "color"
+      },
+      "warning": {
+        "$value": "#f59e0b",
+        "$type": "color"
+      },
+      "warning-foreground": {
+        "$value": "#201403",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "#24353e",
+        "$type": "color"
+      },
+      "input": {
+        "$value": "#2c3f4a",
+        "$type": "color"
+      },
+      "ring": {
+        "$value": "#4d9ab3",
+        "$type": "color"
+      },
+      "mat-primary": {
+        "$value": "#e07b48",
+        "$type": "color"
+      },
+      "mat-strong": {
+        "$value": "#ea8a55",
+        "$type": "color"
+      },
+      "mat-accent": {
+        "$value": "#f09a6a",
+        "$type": "color"
+      },
+      "mat-ink": {
+        "$value": "#ffd9bd",
+        "$type": "color"
+      },
+      "mat-surface": {
+        "$value": "#2b2018",
+        "$type": "color"
+      },
+      "mat-border": {
+        "$value": "#4a3324",
+        "$type": "color"
+      },
+      "mat-muted": {
+        "$value": "#362417",
+        "$type": "color"
+      },
+      "sidebar": {
+        "$value": "#16242b",
+        "$type": "color"
+      },
+      "sidebar-foreground": {
+        "$value": "#e8f0f2",
+        "$type": "color"
+      },
+      "sidebar-primary": {
+        "$value": "#4d9ab3",
+        "$type": "color"
+      },
+      "sidebar-primary-foreground": {
+        "$value": "#081418",
+        "$type": "color"
+      },
+      "sidebar-accent": {
+        "$value": "#1d313a",
+        "$type": "color"
+      },
+      "sidebar-accent-foreground": {
+        "$value": "#cfe0e6",
+        "$type": "color"
+      },
+      "sidebar-border": {
+        "$value": "#24353e",
+        "$type": "color"
+      },
+      "sidebar-ring": {
+        "$value": "#4d9ab3",
+        "$type": "color"
+      }
+    },
+    "brand": {
+      "$description": "Brand anchors for marketing surfaces and metadata",
+      "primary": {
+        "$value": "#1e5f74",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#f59e0b",
+        "$type": "color"
+      },
+      "deep": {
+        "$value": "#0f2830",
+        "$type": "color"
+      },
+      "themeColor": {
+        "$value": "#1e5f74",
+        "$type": "color"
+      }
+    },
+    "chart": {
+      "$description": "Data-series colors for recharts (SVG fills, not text)",
+      "series": {
+        "leads": {
+          "$value": "#1e5f74",
+          "$type": "color"
+        },
+        "won": {
+          "$value": "#16a34a",
+          "$type": "color"
+        },
+        "contacted": {
+          "$value": "#f59e0b",
+          "$type": "color"
+        },
+        "lost": {
+          "$value": "#dc2626",
+          "$type": "color"
+        },
+        "violet": {
+          "$value": "#7c3aed",
+          "$type": "color"
+        },
+        "cyan": {
+          "$value": "#0891b2",
+          "$type": "color"
+        }
+      },
+      "neutral": {
+        "grid": {
+          "$value": "#e5e7eb",
+          "$type": "color"
+        },
+        "axisLabel": {
+          "$value": "#64748b",
+          "$type": "color"
+        },
+        "cursor": {
+          "$value": "#94a3b8",
+          "$type": "color"
+        }
+      }
+    }
+  },
+  "dimension": {
+    "radius": {
+      "$description": "Base corner radius; derived steps live in globals.css @theme",
+      "base": {
+        "$value": "0.75rem",
+        "$type": "dimension"
+      }
+    }
+  },
+  "fontFamily": {
+    "sans": {
+      "$value": [
+        "Vazirmatn",
+        "Tahoma",
+        "Arial",
+        "sans-serif"
+      ],
+      "$type": "fontFamily"
+    }
+  },
+  "fontWeight": {
+    "regular": {
+      "$value": 400,
+      "$type": "fontWeight"
+    },
+    "medium": {
+      "$value": 500,
+      "$type": "fontWeight"
+    },
+    "bold": {
+      "$value": 700,
+      "$type": "fontWeight"
+    },
+    "black": {
+      "$value": 900,
+      "$type": "fontWeight"
+    }
+  },
+  "duration": {
+    "fast": {
+      "$value": "150ms",
+      "$type": "duration"
+    },
+    "base": {
+      "$value": "250ms",
+      "$type": "duration"
+    },
+    "slow": {
+      "$value": "400ms",
+      "$type": "duration"
+    }
+  },
+  "shadow": {
+    "soft": {
+      "$value": "0 1px 2px rgba(18, 51, 63, 0.04), 0 4px 16px -2px rgba(18, 51, 63, 0.08)",
+      "$type": "shadow"
+    },
+    "softLg": {
+      "$value": "0 2px 4px rgba(18, 51, 63, 0.05), 0 16px 40px -12px rgba(18, 51, 63, 0.18)",
+      "$type": "shadow"
+    },
+    "cta": {
+      "$value": "0 1px 2px rgba(30, 95, 116, 0.24), 0 8px 20px -6px rgba(30, 95, 116, 0.35)",
+      "$type": "shadow"
+    }
+  }
+}

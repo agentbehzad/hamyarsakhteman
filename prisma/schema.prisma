@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Cities served by the platform (start: Takab, then province-wide)
+model City {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  province  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  profiles  Profile[]
+  pros      Pro[]
+  leads     Lead[]
+  projects  Project[]
+  materialProducts   MaterialProduct[]
+  materialInquiries  MaterialInquiry[]
+}
+
+// Categories: 5-level unified taxonomy (level 1 = sector ... level 5 = specialty)
+model Category {
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  name           String
+  type           String // 'service' | 'material' (inherited from the level-1 root)
+  parentId       String?
+  parent         Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children       Category[] @relation("CategoryTree")
+  level          Int        @default(1) // 1..5
+  sortOrder      Int        @default(0) // display order among siblings
+  icon           String?
+  description    String?
+  commissionRate Int        @default(0) // explicit commission; deeper levels inherit from ancestors
+  isActive       Boolean    @default(true)
+  pros           Pro[]
+  leads          Lead[]
+  projects       Project[]
+  materialProducts MaterialProduct[]
+
+  @@index([parentId])
+  @@index([level, type])
+}
+
+// User profile (in Supabase this equals auth.users.id)
+model Profile {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  role      String    @default("user") // 'user' | 'pro' | 'admin'
+  fullName  String?
+  phone     String?
+  avatarUrl String?
+  cityId    String?
+  city      City?     @relation(fields: [cityId], references: [id])
+  pro       Pro?
+  sessions  Session[]
+  leads     Lead[]
+  reviews   Review[]
+  createdAt DateTime  @default(now())
+}
+
+// Pro (specialist / material seller) business profile
+model Pro {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  user              Profile   @relation(fields: [userId], references: [id])
+  type              String // 'service' | 'material'
+  categoryId        String
+  category          Category  @relation(fields: [categoryId], references: [id])
+  title             String // business name
+  slug              String    @unique
+  bio               String?
+  cityId            String
+  city              City      @relation(fields: [cityId], references: [id])
+  address           String?
+  phone             String?
+  whatsapp          String?
+  verified          Boolean   @default(false)
+  verificationNotes String?
+  ratingAvg         Float     @default(0)
+  ratingCount       Int       @default(0)
+  viewCount         Int       @default(0)
+  plan              String    @default("free") // 'free' | 'pro'
+  isActive          Boolean   @default(true)
+  leads             Lead[]
+  reviews           Review[]
+  projects          Project[]
+  materialProducts  MaterialProduct[]
+  materialInquiries MaterialInquiry[]
+  createdAt         DateTime  @default(now())
+
+  @@index([cityId, categoryId, verified, isActive])
+}
+
+// Leads with 6-digit tracking code + per-lead commission
+model Lead {
+  id               String    @id @default(cuid())
+  trackingCode     String    @unique
+  userId           String?
+  user             Profile?  @relation(fields: [userId], references: [id])
+  proId            String
+  pro              Pro       @relation(fields: [proId], references: [id])
+  categoryId       String
+  category         Category  @relation(fields: [categoryId], references: [id])
+  cityId           String
+  city             City      @relation(fields: [cityId], references: [id])
+  name             String
+  phone            String
+  description      String
+  budgetRange      String?
+  status           String    @default("new") // 'new' | 'contacted' | 'won' | 'lost'
+  commissionAmount Int
+  commissionPaid   Boolean   @default(false)
+  proResponseNote  String?
+  createdAt        DateTime  @default(now())
+  reviews          Review[]
+
+  @@index([status, createdAt])
+}
+
+// Reviews — only lead-linked users get "verified purchase" badge
+model Review {
+  id         String    @id @default(cuid())
+  proId      String
+  pro        Pro       @relation(fields: [proId], references: [id])
+  userId     String
+  user       Profile   @relation(fields: [userId], references: [id])
+  leadId     String?
+  lead       Lead?     @relation(fields: [leadId], references: [id])
+  rating     Int // 1..5
+  comment    String
+  isApproved Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  @@index([proId, isApproved])
+}
+
+// Portfolio (sample projects with before/after)
+model Project {
+  id          String    @id @default(cuid())
+  proId       String
+  pro         Pro       @relation(fields: [proId], references: [id])
+  title       String
+  description String
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id])
+  cityId      String
+  city        City      @relation(fields: [cityId], references: [id])
+  beforeImage String?
+  afterImage  String?
+  galleryJson String    @default("[]")
+  isPublished Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+
+  @@index([isPublished, createdAt])
+}
+
+// Blog posts (markdown content)
+model Post {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  title          String
+  excerpt        String
+  content        String
+  coverImage     String?
+  category       String
+  keywordsJson   String    @default("[]")
+  seoTitle       String?
+  seoDescription String?
+  published      Boolean   @default(false)
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([published, publishedAt])
+}
+
+// Material marketplace: products sold by material-type sellers (مصالح)
+model MaterialProduct {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String
+  price       Int // per unit, toman
+  unit        String
+  minOrder    Int      @default(1)
+  stock       Int      @default(0)
+  image       String?
+  brand       String?
+  isActive    Boolean  @default(true)
+  sellerId    String
+  seller      Pro      @relation(fields: [sellerId], references: [id])
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  cityId      String
+  city        City     @relation(fields: [cityId], references: [id])
+  viewCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([cityId, categoryId, isActive])
+  @@index([isActive, createdAt])
+}
+
+// Material purchase inquiry (= per-seller lead with tracking code, no payment)
+model MaterialInquiry {
+  id               String   @id @default(cuid())
+  trackingCode     String   @unique // 'M' + 6 digits
+  sellerId         String
+  seller           Pro      @relation(fields: [sellerId], references: [id])
+  buyerName        String
+  phone            String
+  cityId           String
+  city             City     @relation(fields: [cityId], references: [id])
+  note             String?
+  itemsJson        String
+  totalAmount      Int
+  status           String   @default("new") // 'new' | 'contacted' | 'done' | 'canceled'
+  commissionAmount Int      @default(0)
+  commissionPaid   Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  @@index([status, createdAt])
+}
+
+// Unique SEO intro + FAQ per category x city landing page
+model CityCategoryContent {
+  id           String @id @default(cuid())
+  categorySlug String
+  citySlug     String
+  intro        String
+  faqJson      String @default("[]")
+
+  @@unique([categorySlug, citySlug])
+}
+
+// Key-value site settings
+model Setting {
+  key   String @id
+  value String // JSON encoded
+}
+
+// Simple audit log for admin actions
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  action    String
+  entity    String
+  entityId  String
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Sessions for the sandbox auth (Supabase Auth in production)
+model Session {
+  id        String   @id
+  userId    String
+  profile   Profile  @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}

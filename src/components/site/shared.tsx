@@ -1,0 +1,349 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  Hammer, Building2, Zap, Droplets, Flame, Thermometer, Layers, LayoutGrid,
+  Paintbrush, PanelTop, ArrowDownUp, ClipboardCheck, Tractor, Truck,
+  Package, PackageCheck, Boxes, Mountain, Package as FallbackIcon,
+  Sparkles, TreePine, Leaf, DoorOpen, Lightbulb, Box, Wrench, Cable,
+  Fence, ShowerHead, Lamp, Sofa, Wind, PackageOpen, BrickWall,
+  BadgeCheck, Star, StarHalf, MapPin, ChevronLeft,
+} from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { toFa } from "@/lib/format";
+import Link from "@/lib/router";
+import type { FaqItem } from "@/lib/types";
+
+// ---------------------------------------------------------------- icon map
+const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  Hammer, Building2, Zap, Droplets, Flame, Thermometer, Layers, LayoutGrid,
+  Paintbrush, PanelTop, ArrowDownUp, ClipboardCheck, Tractor, Truck,
+  Package, PackageCheck, Boxes, Mountain,
+  Sparkles, TreePine, Leaf, DoorOpen, Lightbulb, Box, Wrench, Cable,
+  Fence, ShowerHead, Lamp, Sofa, Wind, PackageOpen, BrickWall,
+};
+
+export function CategoryIcon({ icon, className }: { icon?: string | null; className?: string }) {
+  const Comp = (icon && ICONS[icon]) || FallbackIcon;
+  return <Comp className={className} />;
+}
+
+// ---------------------------------------------------------------- level system
+export const LEVEL_LABELS_FA = ["", "بخش", "شاخه", "دسته", "گروه خدمت", "تخصص"];
+
+export const LEVEL_CHIP: Record<number, string> = {
+  1: "bg-primary text-primary-foreground",
+  2: "bg-primary/12 text-primary",
+  3: "bg-secondary text-secondary-foreground",
+  4: "bg-muted text-foreground",
+  5: "bg-accent/15 text-accent-foreground",
+};
+
+/** Visual 5-step stepper showing the current depth in the taxonomy tree. */
+export function LevelStepper({
+  level, type, compact = false,
+}: { level: number; type?: "service" | "material"; compact?: boolean }) {
+  const steps = [1, 2, 3, 4, 5];
+  return (
+    <div
+      className={`inline-flex items-center rounded-full border bg-card/95 p-1 shadow-soft ${compact ? "gap-0.5" : "gap-1"}`}
+      role="img"
+      aria-label={`سطح ${toFa(level)} از ۵ — ${LEVEL_LABELS_FA[level]}`}
+    >
+      {steps.map((s) => {
+        const done = s < level;
+        const current = s === level;
+        return (
+          <span
+            key={s}
+            className={`inline-flex items-center rounded-full transition-colors ${
+              compact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs"
+            } font-bold ${current ? "bg-primary text-primary-foreground" : done ? "bg-primary/12 text-primary" : "text-muted-foreground/70"}`}
+          >
+            <span className={`me-1 inline-block rounded-full ${compact ? "h-1.5 w-1.5" : "h-2 w-2"} ${current ? "bg-accent" : done ? "bg-primary" : "bg-muted-foreground/30"}`} />
+            {LEVEL_LABELS_FA[s]}
+          </span>
+        );
+      })}
+      {type && (
+        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${type === "material" ? "bg-amber-500/15 text-amber-700" : "bg-primary/10 text-primary"}`}>
+          {type === "material" ? "مصالح" : "خدمات"}
+        </span>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- stars
+export function StarRating({ rating, count, size = "sm" }: { rating: number; count?: number; size?: "sm" | "lg" }) {
+  const cls = size === "lg" ? "h-5 w-5" : "h-4 w-4";
+  const stars: React.ReactNode[] = [];
+  for (let i = 1; i <= 5; i++) {
+    if (rating >= i - 0.25) {
+      stars.push(<Star key={i} className={`${cls} fill-amber-400 text-amber-400`} />);
+    } else if (rating >= i - 0.75) {
+      stars.push(<StarHalf key={i} className={`${cls} fill-amber-400 text-amber-400`} />);
+    } else {
+      stars.push(<Star key={i} className={`${cls} text-muted-foreground/40`} />);
+    }
+  }
+  return (
+    <div className="flex items-center gap-1.5" aria-label={`امتیاز ${toFa(rating)} از ۵`}>
+      <div className="flex items-center gap-0.5">{stars}</div>
+      <span className={`text-muted-foreground ${size === "lg" ? "text-sm" : "text-xs"}`}>
+        {toFa(rating.toFixed(1))}
+        {count !== undefined && ` (${toFa(count)} نظر)`}
+      </span>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- badges
+export function VerifiedBadge({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/10 px-2 py-0.5 text-xs font-medium text-emerald-700">
+      <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
+      {!compact && "تأییدشده"}
+    </span>
+  );
+}
+
+export function CityChip({ city }: { city: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 text-muted-foreground text-sm">
+      <MapPin className="h-3.5 w-3.5" aria-hidden />
+      {city}
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------- motion helpers
+/** Scroll-reveal section; fades/slides content in once, respects reduced motion. */
+export function MotionSection({
+  children, delay = 0, className, id,
+}: { children: React.ReactNode; delay?: number; className?: string; id?: string }) {
+  const reduce = useReducedMotion();
+  if (reduce) {
+    return (
+      <section id={id} className={className}>
+        {children}
+      </section>
+    );
+  }
+  return (
+    <motion.section
+      id={id}
+      className={className}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.section>
+  );
+}
+
+// ---------------------------------------------------------------- animated stat
+export function StatCounter({
+  value, label, icon, suffix = "",
+}: { value: number; label: string; icon?: React.ReactNode; suffix?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [display, setDisplay] = useState(0);
+  const [started, setStarted] = useState(false);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setStarted(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!started) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const dur = reduce || value <= 0 ? 0 : 900;
+    const tick = (t: number) => {
+      const p = dur === 0 ? 1 : Math.min(1, (t - t0) / dur);
+      const eased = dur === 0 ? 1 : 1 - Math.pow(1 - p, 3);
+      setDisplay(Math.round(value * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [started, value, reduce]);
+
+  return (
+    <div ref={ref} className="flex flex-col items-center gap-1 px-2 text-center">
+      {icon && <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary">{icon}</span>}
+      <span className="text-2xl font-extrabold tracking-tight text-foreground md:text-3xl" aria-label={label}>
+        {toFa(display)}{suffix}
+      </span>
+      <span className="text-xs text-muted-foreground md:text-sm">{label}</span>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- page hero (hub pages)
+export function PageHero({
+  title, subtitle, badge, type, children,
+}: {
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  badge?: React.ReactNode;
+  type?: "service" | "material";
+  children?: React.ReactNode;
+}) {
+  const isMaterial = type === "material";
+  return (
+    <header className={`relative overflow-hidden rounded-2xl ${isMaterial ? "bg-[#12333f]" : "bg-primary"} px-6 py-10 md:px-10 md:py-12`}>
+      <div className="absolute inset-0 bg-grid-light" aria-hidden />
+      <div className="absolute -left-16 -top-24 h-64 w-64 rounded-full bg-accent/20 blur-3xl" aria-hidden />
+      <div className="relative">
+        {badge && <div className="mb-3">{badge}</div>}
+        <h1 className="text-2xl font-extrabold leading-relaxed text-white md:text-4xl md:leading-relaxed">{title}</h1>
+        {subtitle && (
+          <p className="mt-3 max-w-2xl text-sm leading-8 text-white/85 md:text-base">{subtitle}</p>
+        )}
+        {children && <div className="mt-6">{children}</div>}
+      </div>
+    </header>
+  );
+}
+
+// ---------------------------------------------------------------- JSON-LD
+export function JsonLd({ data }: { data: object | object[] }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
+}
+
+// ---------------------------------------------------------------- breadcrumbs
+export type Crumb = { label: string; href?: string };
+
+export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  return (
+    <nav aria-label="مسیر صفحه" className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground py-2">
+      {items.map((c, i) => (
+        <span key={i} className="flex items-center gap-1">
+          {i > 0 && <ChevronLeft className="h-3.5 w-3.5" aria-hidden />}
+          {c.href ? (
+            <Link href={c.href} className="hover:text-primary transition-colors">
+              {c.label}
+            </Link>
+          ) : (
+            <span className="text-foreground font-medium">{c.label}</span>
+          )}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+// ---------------------------------------------------------------- empty / loading
+export function EmptyState({ title, description, icon }: { title: string; description?: string; icon?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-card py-14 px-6 text-center">
+      {icon && <div className="mb-3 text-muted-foreground">{icon}</div>}
+      <p className="font-bold text-foreground">{title}</p>
+      {description && <p className="mt-1 text-sm text-muted-foreground max-w-md">{description}</p>}
+    </div>
+  );
+}
+
+export function Spinner({ label = "در حال بارگذاری..." }: { label?: string }) {
+  return (
+    <div className="flex items-center justify-center py-16" role="status" aria-label={label}>
+      <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-primary border-t-transparent" />
+      <span className="sr-only">{label}</span>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- skeleton grids
+export function CardSkeletonGrid({ count = 3, className = "" }: { count?: number; className?: string }) {
+  return (
+    <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 ${className}`} aria-hidden>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="rounded-2xl border bg-card p-5 shadow-soft">
+          <div className="flex items-center gap-3">
+            <div className="h-11 w-11 animate-pulse rounded-full bg-muted" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+              <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+            </div>
+          </div>
+          <div className="mt-4 space-y-2">
+            <div className="h-3 w-full animate-pulse rounded bg-muted" />
+            <div className="h-3 w-4/5 animate-pulse rounded bg-muted" />
+          </div>
+          <div className="mt-5 flex gap-2">
+            <div className="h-9 flex-1 animate-pulse rounded-lg bg-muted" />
+            <div className="h-9 w-20 animate-pulse rounded-lg bg-muted" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- section heading
+export function SectionHeading({
+  title, subtitle, action, eyebrow,
+}: { title: React.ReactNode; subtitle?: string; action?: React.ReactNode; eyebrow?: string }) {
+  return (
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        {eyebrow && (
+          <span className="mb-1.5 inline-block rounded-full bg-secondary px-3 py-0.5 text-xs font-bold text-primary">{eyebrow}</span>
+        )}
+        <h2 className="flex items-center gap-3 text-xl font-extrabold text-foreground md:text-2xl">
+          <span className="hidden sm:block h-7 w-1.5 rounded-full bg-accent" aria-hidden />
+          {title}
+        </h2>
+        {subtitle && <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- JSON-LD helpers
+export function faqJsonLd(faq: FaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+}
+
+export function breadcrumbJsonLd(items: Crumb[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((c, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: c.label,
+      ...(c.href ? { item: `https://hamyarsakhteman.ir${c.href}` } : {}),
+    })),
+  };
+}

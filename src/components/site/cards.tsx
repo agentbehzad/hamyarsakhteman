@@ -5,6 +5,7 @@ import { ArrowLeft, Eye, BadgeCheck, Sparkles } from "lucide-react";
 import Link from "@/lib/router";
 import { toFa, faDate } from "@/lib/format";
 import { categoryHref, levelLabel, type CategoryIndex } from "@/lib/taxonomy";
+import { Card } from "@/components/ui/card";
 import { StarRating, VerifiedBadge, CityChip, CategoryIcon, LEVEL_CHIP, LEVEL_LABELS_FA } from "./shared";
 import type { ProCardData, PostCardData, ProjectData, PublicCategory } from "@/lib/types";
 
@@ -185,14 +186,14 @@ export function ProjectCard({ project }: { project: ProjectData }) {
 // ---------------------------------------------------------------- StatCard (dashboards)
 export function StatCard({ title, value, icon, hint }: { title: string; value: string; icon?: React.ReactNode; hint?: string }) {
   return (
-    <div className="rounded-2xl border bg-card p-4 shadow-soft">
+    <Card className="gap-0 rounded-2xl p-4 py-0 shadow-soft">
       <div className="flex items-center justify-between">
         <span className="text-sm text-muted-foreground">{title}</span>
         {icon && <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary text-primary">{icon}</span>}
       </div>
       <p className="mt-2 text-2xl font-extrabold text-foreground">{value}</p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
-    </div>
+    </Card>
   );
 }
 

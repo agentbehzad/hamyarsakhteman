@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   Hammer, Building2, Zap, Droplets, Flame, Thermometer, Layers, LayoutGrid,
   Paintbrush, PanelTop, ArrowDownUp, ClipboardCheck, Tractor, Truck,
@@ -13,6 +13,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import { toFa } from "@/lib/format";
 import Link from "@/lib/router";
 import type { FaqItem } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
+import {
+  Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // ---------------------------------------------------------------- icon map
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -101,10 +106,13 @@ export function StarRating({ rating, count, size = "sm" }: { rating: number; cou
 // ---------------------------------------------------------------- badges
 export function VerifiedBadge({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/10 px-2 py-0.5 text-xs font-medium text-emerald-700">
-      <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
+    <Badge
+      variant="secondary"
+      className="rounded-full bg-emerald-600/10 text-emerald-700 [&>svg]:size-3.5"
+    >
+      <BadgeCheck aria-hidden />
       {!compact && "تأییدشده"}
-    </span>
+    </Badge>
   );
 }
 
@@ -233,24 +241,33 @@ export function JsonLd({ data }: { data: object | object[] }) {
 }
 
 // ---------------------------------------------------------------- breadcrumbs
+// Composed on the canonical ui/breadcrumb primitive (RTL separator: ChevronLeft).
 export type Crumb = { label: string; href?: string };
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
-    <nav aria-label="مسیر صفحه" className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground py-2">
-      {items.map((c, i) => (
-        <span key={i} className="flex items-center gap-1">
-          {i > 0 && <ChevronLeft className="h-3.5 w-3.5" aria-hidden />}
-          {c.href ? (
-            <Link href={c.href} className="hover:text-primary transition-colors">
-              {c.label}
-            </Link>
-          ) : (
-            <span className="text-foreground font-medium">{c.label}</span>
-          )}
-        </span>
-      ))}
-    </nav>
+    <Breadcrumb aria-label="مسیر صفحه" className="py-2">
+      <BreadcrumbList className="gap-1 sm:gap-1">
+        {items.map((c, i) => (
+          <Fragment key={i}>
+            {i > 0 && (
+              <BreadcrumbSeparator>
+                <ChevronLeft />
+              </BreadcrumbSeparator>
+            )}
+            <BreadcrumbItem>
+              {c.href ? (
+                <Link href={c.href} className="hover:text-primary transition-colors">
+                  {c.label}
+                </Link>
+              ) : (
+                <BreadcrumbPage className="font-medium">{c.label}</BreadcrumbPage>
+              )}
+            </BreadcrumbItem>
+          </Fragment>
+        ))}
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
 
@@ -281,19 +298,19 @@ export function CardSkeletonGrid({ count = 3, className = "" }: { count?: number
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="rounded-2xl border bg-card p-5 shadow-soft">
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 animate-pulse rounded-full bg-muted" />
+            <Skeleton className="h-11 w-11 rounded-full bg-muted" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
-              <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+              <Skeleton className="h-4 w-2/3 rounded bg-muted" />
+              <Skeleton className="h-3 w-1/3 rounded bg-muted" />
             </div>
           </div>
           <div className="mt-4 space-y-2">
-            <div className="h-3 w-full animate-pulse rounded bg-muted" />
-            <div className="h-3 w-4/5 animate-pulse rounded bg-muted" />
+            <Skeleton className="h-3 w-full rounded bg-muted" />
+            <Skeleton className="h-3 w-4/5 rounded bg-muted" />
           </div>
           <div className="mt-5 flex gap-2">
-            <div className="h-9 flex-1 animate-pulse rounded-lg bg-muted" />
-            <div className="h-9 w-20 animate-pulse rounded-lg bg-muted" />
+            <Skeleton className="h-9 flex-1 rounded-lg bg-muted" />
+            <Skeleton className="h-9 w-20 rounded-lg bg-muted" />
           </div>
         </div>
       ))}

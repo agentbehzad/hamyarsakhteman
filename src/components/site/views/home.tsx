@@ -259,7 +259,7 @@ export default function HomeView() {
             sizes="100vw"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-l from-[#0c2f3b]/95 via-[#134450]/90 to-[#1e5f74]/75" />
+          <div className="absolute inset-0 bg-gradient-to-l from-hero-from/95 via-hero-via/90 to-hero-to/75" />
           <div className="absolute inset-0 bg-grid-light" aria-hidden />
         </div>
         <div className="relative mx-auto flex min-h-[560px] max-w-7xl flex-col justify-center px-4 py-16 md:min-h-[640px] md:py-28">

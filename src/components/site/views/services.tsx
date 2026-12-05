@@ -349,7 +349,7 @@ export function CategoryTreePage({
       {/* rich hero card */}
       <header
         className={`relative overflow-hidden rounded-2xl p-6 text-white shadow-soft-lg md:p-8 ${
-          type === "material" ? "bg-[#12333f]" : "bg-primary"
+          type === "material" ? "bg-materials-header" : "bg-primary"
         }`}
       >
         <div className="absolute inset-0 bg-grid-light" aria-hidden />

@@ -6,6 +6,7 @@ import { HardHat } from "lucide-react";
 import {
   Breadcrumbs, JsonLd, breadcrumbJsonLd, Spinner, EmptyState, SectionHeading,
 } from "@/components/site/shared";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ProjectCard } from "@/components/site/cards";
 import { useFetch } from "@/components/site/use-fetch";
 import { faDate } from "@/lib/format";
@@ -105,26 +106,27 @@ export function ProjectDetail({ id }: { id: string }) {
         </a>
       </div>
 
-      {/* Zoom dialog */}
-      {zoomed && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4"
-          onClick={() => setZoomed(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="مشاهده تصویر در اندازه کامل"
+      {/* Zoom dialog — standard Radix Dialog: Escape close, focus trap, scroll lock */}
+      <Dialog open={zoomed !== null} onOpenChange={(o) => !o && setZoomed(null)}>
+        <DialogContent
+          overlayClassName="bg-black/80"
+          showCloseButton={false}
+          className="p-0 bg-transparent border-0 shadow-none sm:max-w-4xl"
         >
-          <div className="relative h-[80vh] w-full max-w-4xl">
-            <Image
-              src={zoomed === "before" ? project.beforeImage! : project.afterImage!}
-              alt={zoomed === "before" ? `${project.title} — قبل` : `${project.title} — بعد`}
-              fill
-              sizes="90vw"
-              className="object-contain"
-            />
+          <DialogTitle className="sr-only">مشاهده تصویر در اندازه کامل</DialogTitle>
+          <div className="relative h-[80vh] w-full">
+            {zoomed && (
+              <Image
+                src={zoomed === "before" ? project.beforeImage! : project.afterImage!}
+                alt={zoomed === "before" ? `${project.title} — قبل` : `${project.title} — بعد`}
+                fill
+                sizes="90vw"
+                className="object-contain"
+              />
+            )}
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

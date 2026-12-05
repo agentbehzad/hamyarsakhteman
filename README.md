@@ -91,10 +91,10 @@ bunx tsc --noEmit      # TypeScript — بدون خطا
   ```
 - **ویو `public_pros`** موجود باشد و ستون `phone` نداشته باشد:
   ```sql
-  select count(*) from public_pros;   # اجرای بدون خطا = ویو موجود است
+  select count(*) from public_pros;   -- اجرای بدون خطا = ویو موجود است
   select column_name from information_schema.columns
   where table_schema = 'public' and table_name = 'public_pros' and column_name = 'phone';
-  # باید 0 سطر برگرداند (phone در ویو نیست؛ فقط phone_masked ماسک‌شدهٔ فارسی هست)
+  -- باید 0 سطر برگرداند (phone در ویو نیست؛ فقط phone_masked ماسک‌شدهٔ فارسی هست)
   ```
 - **باکت‌های Storage:** منوی کناری **Storage** → دو باکت: `verification-docs` (Private، مدارک تأیید هویت) و `portfolio` (Public، نمونه‌کارهای قبل/بعد).
 - **ورود ادمین:** در Seed تولید کاربر ادمین ساخته نمی‌شود؛ اولین ادمین را در گام ۵ (بند ۸) می‌سازید و سپس یک بار از `#/login` وارد می‌شوید تا دسترسی به `#/admin` را ببینید. برای اینکه کد ورود/Magic-Link در تولید درست برسد، در **Authentication → URL Configuration** مقدار **Site URL** را روی `https://hamyarsakhteman.ir` بگذارید.
@@ -224,7 +224,7 @@ curl -s https://hamyarsakhteman.ir/robots.txt               # باید خط Site
   ```sql
   select u.email, p.role
   from profiles p join auth.users u on u.id = p.id
-  where p.role = 'admin';   # باید دقیقاً یک سطر با ایمیل واقعی شما برگرداند
+  where p.role = 'admin';   -- باید دقیقاً یک سطر با ایمیل واقعی شما برگرداند
   ```
 - [ ] **حساب‌های دمو حذف/غیرفعال شده باشند:** `supabase/seed.sql` کاربر دمو نمی‌سازد، اما اگر هنگام تست کاربر آزمایشی (مثل `admin@demo.ir`) ساخته‌اید، پیش از برخط‌شدن از **Supabase Dashboard → Authentication → Users** آن‌ها را Delete کنید (پروفایل و داده‌های وابسته هم پاک می‌شوند). حساب‌های نمایشی سندباکس (`user@demo.ir`، `pro1@demo.ir`، …) هیچ وجودی در دیتابیس تولید ندارند.
 - [ ] **ماسک شماره برای بازدیدکننده ناشناس:** در پنجره Incognito یک پروفایل متخصص باز کنید؛ فقط الگوی ماسک فارسی مثل `۰۹۱۴***۰۰۴۴` باید دیده شود، نه شمارهٔ کامل؛ شمارهٔ کامل فقط پس از ثبت لید در پنل کاربر نمایش داده می‌شود.
@@ -306,3 +306,7 @@ curl -s https://hamyarsakhteman.ir/robots.txt               # باید خط Site
 ## ۷) خارج از محدوده MVP (طبق PRD)
 
 پرداخت آنلاین، اپ موبایل، چت داخلی، چندزبانه، Meilisearch/Algolia، اطلاع‌رسانی پیچیده، داشبورد تحلیلی پیشرفته.
+
+## ۸) دارایی‌های باینری (فونت و تصاویر)
+
+فایل‌های باینری `public/` (فونت Vazirmatn + ۱۶ تصویر) طبق سیاست **گزینهٔ C** سند [`docs/BINARY_ASSETS.md`](docs/BINARY_ASSETS.md) مدیریت می‌شوند: فونت از مخزن رسمی `rastikerdar/vazirmatn` (مجوز OFL 1.1) گرفته می‌شود و تصاویر با آپلود دستی روی گیت‌هاب تأمین می‌گردند — مسیرهای مقصد، چک‌لیست آپلود و راستی‌آزمایی در همان سند آمده است.

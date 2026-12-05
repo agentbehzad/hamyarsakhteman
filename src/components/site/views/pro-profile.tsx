@@ -12,6 +12,7 @@ import { PostCard } from "@/components/site/cards";
 import { useBootstrap } from "@/components/site/bootstrap-context";
 import { useFetch } from "@/components/site/use-fetch";
 import { buildCategoryIndex, categoryHref } from "@/lib/taxonomy";
+import { Button } from "@/components/ui/button";
 import { maskPhone, faDate, toFa } from "@/lib/format";
 import type { ProDetailData } from "@/lib/types";
 
@@ -157,13 +158,15 @@ export default function ProProfile({ slug }: { slug: string }) {
                 برای مشاهده شماره کامل، درخواست تماس ثبت کنید.
               </p>
             </div>
-            <a
-              href={`#/request?pro=${pro.slug}`}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 font-bold text-accent-foreground shadow-sm transition-transform hover:scale-[1.02]"
+            <Button
+              asChild
+              className="h-auto rounded-xl bg-accent px-6 py-3 font-bold text-accent-foreground shadow-sm transition-transform hover:scale-[1.02] hover:bg-accent has-[>svg]:px-6"
             >
-              <ClipboardList className="h-5 w-5" aria-hidden />
-              درخواست تماس
-            </a>
+              <a href={`#/request?pro=${pro.slug}`}>
+                <ClipboardList className="size-5" aria-hidden />
+                درخواست تماس
+              </a>
+            </Button>
             {pro.whatsapp && (
               <a
                 href={`https://wa.me/${pro.whatsapp.replace(/^0/, "98")}`}

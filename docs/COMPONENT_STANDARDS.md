@@ -52,3 +52,39 @@
 - [x] sr-only همه فارسی شد (۹ رشته در ۷ فایل)
 - [x] مودال دستی واحد → Dialog استاندارد (Escape + focus-trap + scroll-lock به دست آمد)
 - [x] راستی‌آزمایی مرورگر (گزارش فاز)
+
+## ۶. سجل مهاجرت فاز ۶ — صفحات عمومی
+
+هدف: حذف پیاده‌سازی‌های موازی در صفحات عمومی با «مهاجرت حفظ-تصویر» (هر کلاس سفارشی با className عبور داده می‌شود؛ صفر تغییر رفتار).
+
+### مصرف‌گیری‌شده در فاز ۶
+
+| primitive | جای مهاجرت | یادداشت |
+|---|---|---|
+| `ui/breadcrumb` | `shared.tsx` Breadcrumbs | ساختار nav/ol/li از primitive؛ جداکنندهٔ RTL با `ChevronLeft` فرزند؛ `aria-label="مسیر صفحه"` فارسی حفظ شد؛ `BreadcrumbPage` قرارداد role=link را آورد |
+| `ui/skeleton` | `shared.tsx` CardSkeletonGrid | حفظ `bg-muted` با override — تصویر بایت‌به‌بایت یکسان |
+| `ui/badge` | `shared.tsx` VerifiedBadge | `rounded-full` + رنگ‌های emerald با override؛ آیکن با `[&>svg]:size-3.5` |
+| `ui/card` | `cards.tsx` StatCard | override `gap-0 py-0` برای خنثی‌کردن پیش‌فرض‌های Card |
+| `ui/table` | `views/static.tsx` PricingView | `text-start`/`whitespace-normal` برای RTL و wrap؛ `divide-y` حذف شد (معادل رفتاری: border-b هر ردیف + حذف آخرین) |
+| `ui/button` | دکمهٔ hero خانه، CTAهای services/pro-profile/static/header | الگوی override: `h-auto` + `has-[>svg]:px-*` + آیکن با کلاس `size-*` (قرارداد پایهٔ Button) |
+
+### قواعد Button asChild
+
+- فرزند خام `<a>` → همهٔ props و `data-slot="button"` منتقل می‌شود.
+- فرزند کامپوننتی (`<Link>`) → className ادغام می‌شود ولی `data-slot` حذف می‌شود (محدودیت Radix Slot با فرزند کامپوننتی) — صرفاً نشانهٔ devtools، بی‌اثر بر رفتار/دسترس‌پذیری.
+
+### استثناهای ثبت‌شدهٔ فاز ۶ (عمداً مهاجرت‌نشده)
+
+1. کارت‌های `<article>` سمنتیک (ProCard/CategoryCard/PostCard/ProjectCard + بخش‌های sector) — `Card` یک div سبک است؛ تبدیل، معناشناسی article را تنزل می‌دهد. Card کتابخانه‌ای باقی می‌ماند.
+2. pagination حالت‌مند `views/pros.tsx` — ui/pagination لنگر-محور است؛ نسخهٔ فعلی Button + aria فارسی دارد.
+3. chipهای تزئینی inline (trust chips، hero chips، LEVEL_CHIP در view) — ترکیب استایل‌اند نه کامپوننت موازی.
+4. بخش‌های یک‌باره (ارزش‌های درباره‌ما، سه‌گام تعرفه، کارت‌های تماس، 404) — layout اختصاصی، نه primitive.
+5. تریگر mega menu با ساختار وضعیت‌دار اختصاصی — فقط خودِ Button جایگزین شد؛ پنل دست‌نخورده (الگوی ثبت‌شدهٔ فازهای پیشین).
+
+### گیت‌های پذیرش فاز ۶
+
+- [x] `bun run lint` صفر · `bunx tsc --noEmit` صفر
+- [x] E2E مرورگر: /، /services (+درخت)، /pros، /pros/{slug}، /projects (+Dialog رگرسیون Escape/overlay)، /request، /pricing، 404 — همه سبز
+- [x] mega menu: hover باز می‌کند، click وضعیت را toggle می‌کند (با Button جدید)
+- [x] موبایل: Sheet باز، toggle زیرمجموعه، CTA ورود (asChild + Link) ناوبری درست
+- [x] صفر خطای کنسول · بدون اسکرول افقی · footer در overflow طبیعی پایین می‌رود

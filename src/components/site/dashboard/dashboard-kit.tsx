@@ -37,15 +37,17 @@ import {
 } from "recharts";
 import { toFa, faNum, money, faDateTime } from "@/lib/format";
 import { STATUS_LABELS, LEAD_STATUSES } from "@/lib/constants";
+import { CHARTS } from "@/design/tokens";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import Link from "@/lib/router";
 
 // ---------------------------------------------------------------- palette (Hamyar design tokens)
-export const C_LEADS = "#1e5f74"; // chart-1 — primary teal
-export const C_WON = "#16a34a"; // chart-3 — success green
-export const C_CONTACTED = "#f59e0b"; // chart-2 / accent amber
-export const C_LOST = "#dc2626"; // destructive red
+// Single source of truth: src/design/tokens.ts CHARTS — never raw hex here.
+export const C_LEADS = CHARTS.series.leads; // chart-1 — primary teal
+export const C_WON = CHARTS.series.won; // chart-3 — success green
+export const C_CONTACTED = CHARTS.series.contacted; // chart-2 / accent amber
+export const C_LOST = CHARTS.series.lost; // destructive red
 
 export const DONUT_COLORS: Record<string, string> = {
   new: C_LEADS,
@@ -284,10 +286,10 @@ export function LeadsTrendChart({
                   <stop offset="95%" stopColor={C_WON} stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} allowDecimals={false} width={30} />
-              <Tooltip content={<TrendTooltip />} cursor={{ stroke: "#94a3b8", strokeDasharray: "4 4" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke={CHARTS.neutral.grid} vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 11, fill: CHARTS.neutral.axisLabel }} tickLine={false} axisLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: CHARTS.neutral.axisLabel }} tickLine={false} axisLine={false} allowDecimals={false} width={30} />
+              <Tooltip content={<TrendTooltip />} cursor={{ stroke: CHARTS.neutral.cursor, strokeDasharray: "4 4" }} />
               <Area type="monotone" dataKey="leads" stroke={C_LEADS} strokeWidth={2.5} fill="url(#hsLeadsGrad)" dot={false} activeDot={{ r: 4, stroke: C_LEADS, strokeWidth: 2, fill: "#fff" }} />
               <Area type="monotone" dataKey="won" stroke={C_WON} strokeWidth={2} fill="url(#hsWonGrad)" dot={false} activeDot={{ r: 4, stroke: C_WON, strokeWidth: 2, fill: "#fff" }} />
             </AreaChart>

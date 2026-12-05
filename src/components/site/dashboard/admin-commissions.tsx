@@ -35,6 +35,7 @@ import {
 import Link from "@/lib/router";
 import { api } from "@/lib/api";
 import { toFa, money, faDate } from "@/lib/format";
+import { CHARTS } from "@/design/tokens";
 import { useFetch } from "@/components/site/use-fetch";
 import { EmptyState } from "@/components/site/shared";
 import {
@@ -231,9 +232,9 @@ export default function CommissionsAdmin() {
           <div className="h-56 w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthly} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} width={34} />
+                <CartesianGrid strokeDasharray="3 3" stroke={CHARTS.neutral.grid} vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: CHARTS.neutral.axisLabel }} tickLine={false} axisLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: CHARTS.neutral.axisLabel }} tickLine={false} axisLine={false} width={34} />
                 <Tooltip content={<CommissionTooltip />} cursor={{ fill: "rgba(245, 158, 11, 0.08)" }} />
                 <Bar dataKey="commission" fill={C_CONTACTED} radius={[6, 6, 0, 0]} barSize={26} />
               </BarChart>

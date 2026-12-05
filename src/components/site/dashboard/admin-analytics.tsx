@@ -41,6 +41,7 @@ import {
 import Link from "@/lib/router";
 import { toFa, faDate } from "@/lib/format";
 import { STATUS_LABELS, STATUS_COLORS } from "@/lib/constants";
+import { CHARTS } from "@/design/tokens";
 import { useFetch } from "@/components/site/use-fetch";
 import { EmptyState } from "@/components/site/shared";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -128,13 +129,13 @@ function DemandBars({
         <div className="w-full" style={{ height }} dir="ltr">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} layout="vertical" margin={{ top: 4, right: 20, left: 8, bottom: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" horizontal={false} />
-              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={CHARTS.neutral.grid} horizontal={false} />
+              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: CHARTS.neutral.axisLabel }} tickLine={false} axisLine={false} />
               <YAxis
                 type="category"
                 dataKey="name"
                 width={110}
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: CHARTS.neutral.axisLabel }}
                 tickLine={false}
                 axisLine={false}
               />

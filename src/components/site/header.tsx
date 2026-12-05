@@ -210,19 +210,20 @@ export function Header() {
               onMouseEnter={() => setMega(p.type)}
               onMouseLeave={() => setMega((m) => (m === p.type ? null : m))}
             >
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 aria-expanded={mega === p.type}
                 onClick={() => setMega((m) => (m === p.type ? null : p.type))}
-                className={`flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`h-9 gap-1 rounded-lg px-3 text-sm font-medium transition-colors ${
                   mega === p.type || isActive(p.href)
-                    ? "bg-secondary text-secondary-foreground"
+                    ? "bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:text-secondary-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 {p.label}
-                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mega === p.type ? "rotate-180" : ""}`} aria-hidden />
-              </button>
+                <ChevronDown className={`size-3.5 transition-transform ${mega === p.type ? "rotate-180" : ""}`} aria-hidden />
+              </Button>
               {mega === p.type && indexes[p.type] && (
                 <div className="absolute inset-x-0 top-full z-50 pt-2">
                   <div
@@ -349,15 +350,17 @@ export function Header() {
                       >
                         {p.label}
                       </Link>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setMobileExpand((e) => (e === p.type ? null : p.type))}
                         aria-label={`بازکردن زیرمجموعه‌های ${p.label}`}
                         aria-expanded={mobileExpand === p.type}
-                        className="rounded-lg px-2 py-2 text-muted-foreground hover:bg-muted"
+                        className="rounded-lg px-2"
                       >
-                        <ChevronDown className={`h-4 w-4 transition-transform ${mobileExpand === p.type ? "rotate-180" : ""}`} aria-hidden />
-                      </button>
+                        <ChevronDown className={`size-4 transition-transform ${mobileExpand === p.type ? "rotate-180" : ""}`} aria-hidden />
+                      </Button>
                     </div>
                     {mobileExpand === p.type && indexes[p.type] && (
                       <div className="mt-1 me-4 border-e-2 border-secondary pe-2">
@@ -404,21 +407,29 @@ export function Header() {
                 </Link>
                 {profile ? (
                   <>
-                    <Link href={panelHref} onClick={() => setOpen(false)} className="rounded-lg bg-secondary px-3 py-2.5 text-sm font-bold text-secondary-foreground">
-                      {profile.role === "admin" ? "پنل مدیریت" : profile.role === "pro" ? "پنل متخصص" : "پنل من"}
-                    </Link>
-                    <button
+                    <Button
+                      asChild
+                      className="h-auto justify-start rounded-lg bg-secondary px-3 py-2.5 text-start text-sm font-bold text-secondary-foreground has-[>svg]:px-3"
+                    >
+                      <Link href={panelHref} onClick={() => setOpen(false)}>
+                        {profile.role === "admin" ? "پنل مدیریت" : profile.role === "pro" ? "پنل متخصص" : "پنل من"}
+                      </Link>
+                    </Button>
+                    <Button
                       type="button"
+                      variant="ghost"
                       onClick={() => { logout(); setOpen(false); toast.success("از حساب خود خارج شدید"); }}
-                      className="rounded-lg px-3 py-2.5 text-start text-sm font-medium text-destructive"
+                      className="h-auto justify-start rounded-lg px-3 py-2.5 text-start text-sm font-medium text-destructive hover:text-destructive"
                     >
                       خروج از حساب
-                    </button>
+                    </Button>
                   </>
                 ) : (
-                  <Link href="/login" onClick={() => setOpen(false)} className="rounded-lg border px-3 py-2.5 text-sm font-bold">
-                    ورود / ثبت‌نام
-                  </Link>
+                  <Button asChild variant="outline" className="h-auto justify-start rounded-lg px-3 py-2.5 text-start text-sm font-bold dark:bg-transparent">
+                    <Link href="/login" onClick={() => setOpen(false)}>
+                      ورود / ثبت‌نام
+                    </Link>
+                  </Button>
                 )}
               </nav>
             </SheetContent>

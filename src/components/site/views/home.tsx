@@ -16,6 +16,7 @@ import {
 import { CategoryCascader } from "@/components/site/category-cascader";
 import { buildCategoryIndex, categoryHref, subtreeProCount } from "@/lib/taxonomy";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { toFa } from "@/lib/format";
 import type { PublicCategory } from "@/lib/types";
 
@@ -287,13 +288,13 @@ export default function HomeView() {
                   ))}
                 </SelectContent>
               </Select>
-              <button
+              <Button
                 onClick={doSearch}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground shadow-cta transition-colors hover:bg-primary/90 sm:flex-none"
+                className="h-auto flex-1 rounded-xl px-6 py-3 text-base font-bold shadow-cta has-[>svg]:px-6 sm:flex-none"
               >
-                <Search className="h-4 w-4" aria-hidden />
+                <Search className="size-4" aria-hidden />
                 جستجو در ۵ سطح دسته‌بندی
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -606,13 +607,15 @@ export default function HomeView() {
                   در ۵ سطح دسته‌بندی، دقیقاً در تخصص خودتان ثبت‌نام کنید تا کارفرماها مستقیم شما را پیدا کنند. بدون هزینه ثبت‌نام؛ کمیسیون فقط پس از موفقیت هر سفارش.
                 </p>
               </div>
-              <Link
-                href="/register-pro"
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-accent px-7 py-3.5 font-extrabold text-accent-foreground shadow-lg transition-transform hover:scale-[1.03]"
+              <Button
+                asChild
+                className="h-auto shrink-0 rounded-xl bg-accent px-7 py-3.5 text-base font-extrabold text-accent-foreground shadow-lg transition-transform hover:scale-[1.03] hover:bg-accent/90 has-[>svg]:px-7"
               >
-                <HardHat className="h-5 w-5" aria-hidden />
-                ثبت‌نام متخصصان
-              </Link>
+                <Link href="/register-pro">
+                  <HardHat className="size-5" aria-hidden />
+                  ثبت‌نام متخصصان
+                </Link>
+              </Button>
             </div>
           </div>
         </div>

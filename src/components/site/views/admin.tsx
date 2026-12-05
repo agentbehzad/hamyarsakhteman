@@ -585,9 +585,12 @@ const MI_STATUS_LABELS: Record<string, string> = {
   canceled: "لغو شد",
 };
 
+// Phase 4 H3: aligned with the canonical STATUS_COLORS chips in
+// src/lib/constants.ts (new=blue, contacted=amber) — the previous local map
+// had new/contacted swapped relative to every other surface in the app.
 const MI_STATUS_COLORS: Record<string, string> = {
-  new: "bg-amber-50 text-amber-700 border-amber-200",
-  contacted: "bg-blue-50 text-blue-700 border-blue-200",
+  new: "bg-blue-50 text-blue-700 border-blue-200",
+  contacted: "bg-amber-50 text-amber-700 border-amber-200",
   done: "bg-green-50 text-green-700 border-green-200",
   canceled: "bg-red-50 text-red-700 border-red-200",
 };

@@ -12,6 +12,8 @@ import { CategoryCard, ProCard } from "@/components/site/cards";
 import { useBootstrap } from "@/components/site/bootstrap-context";
 import { useFetch } from "@/components/site/use-fetch";
 import { useRoute } from "@/lib/router";
+import Link from "@/lib/router";
+import { Button } from "@/components/ui/button";
 import {
   buildCategoryIndex, resolveCategoryPath, categoryHref, subtreeProCount, levelLabel,
   type CategoryIndex,
@@ -30,7 +32,7 @@ function CategoryLink({
   cat, children, className, idx,
 }: { cat: PublicCategory; children: React.ReactNode; className?: string; idx?: CategoryIndex }) {
   const href = categoryHref(cat, idx ? { idx } : {});
-  return <a href={`#${href}`} className={className}>{children}</a>;
+  return <Link href={href} className={className}>{children}</Link>;
 }
 
 function ChildrenGrid({
@@ -382,13 +384,15 @@ export function CategoryTreePage({
               </span>
             </div>
             <div className="mt-5">
-              <a
-                href={requestHref}
-                className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-extrabold text-accent-foreground shadow-cta transition-colors hover:bg-accent/90"
+              <Button
+                asChild
+                className="h-auto rounded-xl bg-accent px-5 py-2.5 text-sm font-extrabold text-accent-foreground shadow-cta hover:bg-accent/90 has-[>svg]:px-5"
               >
-                <ClipboardList className="h-4 w-4" aria-hidden />
-                ثبت درخواست {cat.name}{city ? ` در ${city.name}` : ""}
-              </a>
+                <a href={requestHref}>
+                  <ClipboardList className="size-4" aria-hidden />
+                  ثبت درخواست {cat.name}{city ? ` در ${city.name}` : ""}
+                </a>
+              </Button>
             </div>
           </div>
         </div>
@@ -426,13 +430,13 @@ export function CategoryTreePage({
           />
           <div className="flex flex-wrap gap-2">
             {data.cities.map((c) => (
-              <a
+              <Link
                 key={c.id}
-                href={`#${categoryHref(cat, { idx, city: c.slug })}`}
+                href={categoryHref(cat, { idx, city: c.slug })}
                 className="rounded-full border bg-card px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
               >
                 {cat.name} در {c.name}
-              </a>
+              </Link>
             ))}
           </div>
         </MotionSection>
@@ -465,13 +469,16 @@ export function CategoryTreePage({
         )}
         {subtreeTotal > pros.length && (
           <div className="mt-6 text-center">
-            <a
-              href={`#/pros?category=${cat.slug}${citySlug ? `&city=${citySlug}` : ""}`}
-              className="inline-flex items-center gap-2 rounded-xl border bg-card px-5 py-2.5 text-sm font-bold transition-colors hover:border-primary hover:text-primary"
+            <Button
+              asChild
+              variant="outline"
+              className="h-auto rounded-xl bg-card px-5 py-2.5 text-sm font-bold hover:border-primary hover:bg-transparent hover:text-primary has-[>svg]:px-5"
             >
-              <Layers3 className="h-4 w-4" aria-hidden />
-              مشاهده همه {toFa(subtreeTotal)} متخصص این شاخه
-            </a>
+              <a href={`#/pros?category=${cat.slug}${citySlug ? `&city=${citySlug}` : ""}`}>
+                <Layers3 className="size-4" aria-hidden />
+                مشاهده همه {toFa(subtreeTotal)} متخصص این شاخه
+              </a>
+            </Button>
           </div>
         )}
       </MotionSection>

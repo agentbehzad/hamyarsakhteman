@@ -11,12 +11,15 @@ import { SITE_SLOGAN } from "@/lib/constants";
 import { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { maskPhone } from "@/lib/format";
 import { CategoryCascader, CategoryPathSummary } from "@/components/site/category-cascader";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 import { BUDGET_RANGES, TYPE_LABELS } from "@/lib/constants";
 import type { ProDetailData } from "@/lib/types";
 
@@ -184,29 +187,29 @@ export function PricingView() {
         <Spinner />
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
-          <table className="w-full text-sm">
-            <thead className="bg-muted text-start">
-              <tr>
-                <th className="px-4 py-3 text-start font-bold">شاخه (مسیر در ساختار ۵ سطحی)</th>
-                <th className="px-4 py-3 text-start font-bold">نوع</th>
-                <th className="px-4 py-3 text-start font-bold">کمیسیون هر سفارش</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
+          <Table>
+            <TableHeader className="bg-muted">
+              <TableRow className="hover:bg-muted/50">
+                <TableHead className="h-auto px-4 py-3 text-start font-bold whitespace-normal">شاخه (مسیر در ساختار ۵ سطحی)</TableHead>
+                <TableHead className="h-auto px-4 py-3 text-start font-bold whitespace-normal">نوع</TableHead>
+                <TableHead className="h-auto px-4 py-3 text-start font-bold whitespace-normal">کمیسیون هر سفارش</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {[...services, ...materials].map(({ cat, path, href }) => (
-                <tr key={cat.id} className="hover:bg-muted/50">
-                  <td className="px-4 py-3">
+                <TableRow key={cat.id}>
+                  <TableCell className="px-4 py-3 whitespace-normal">
                     <Link href={href} className="font-medium hover:text-primary">
                       {cat.name}
                     </Link>
                     <span className="block text-xs text-muted-foreground">{path}</span>
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">{TYPE_LABELS[cat.type]}</td>
-                  <td className="px-4 py-3 font-bold text-primary">{money(cat.commissionRate)}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="px-4 py-3 whitespace-normal text-muted-foreground">{TYPE_LABELS[cat.type]}</TableCell>
+                  <TableCell className="px-4 py-3 whitespace-normal font-bold text-primary">{money(cat.commissionRate)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
@@ -218,9 +221,9 @@ export function PricingView() {
       </div>
 
       <div className="mt-8 text-center">
-        <Link href="/register-pro" className="inline-block rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground">
-          متخصص هستید؟ ثبت‌نام کنید
-        </Link>
+        <Button asChild className="h-auto rounded-xl px-6 py-3 font-bold has-[>svg]:px-6">
+          <Link href="/register-pro">متخصص هستید؟ ثبت‌نام کنید</Link>
+        </Button>
       </div>
     </div>
   );
@@ -300,12 +303,12 @@ function RequestFormInner() {
             <p className="mt-1">کد پیگیری را تا پایان کار نگه دارید؛ برای ثبت نظر و پیگیری لازم است.</p>
           </div>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <Link href="/dashboard/leads" className="rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">
-              مشاهده درخواست‌های من
-            </Link>
-            <Link href="/" className="rounded-xl border px-5 py-2.5 font-medium">
-              بازگشت به خانه
-            </Link>
+            <Button asChild className="h-auto rounded-xl px-5 py-2.5 font-bold has-[>svg]:px-5">
+              <Link href="/dashboard/leads">مشاهده درخواست‌های من</Link>
+            </Button>
+            <Button asChild variant="outline" className="h-auto rounded-xl px-5 py-2.5 font-medium has-[>svg]:px-5 dark:bg-transparent">
+              <Link href="/">بازگشت به خانه</Link>
+            </Button>
           </div>
         </div>
       </div>

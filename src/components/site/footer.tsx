@@ -25,7 +25,7 @@ export function Footer() {
   }, [data.categories]);
 
   return (
-    <footer className="mt-auto bg-[#0f2830] text-slate-200">
+    <footer className="mt-auto bg-brand-deep text-slate-200">
       {/* Accent bar */}
       <div className="h-1 bg-gradient-to-l from-accent via-accent/60 to-transparent" aria-hidden />
 

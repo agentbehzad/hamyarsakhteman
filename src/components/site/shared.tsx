@@ -207,7 +207,7 @@ export function PageHero({
 }) {
   const isMaterial = type === "material";
   return (
-    <header className={`relative overflow-hidden rounded-2xl ${isMaterial ? "bg-[#12333f]" : "bg-primary"} px-6 py-10 md:px-10 md:py-12`}>
+    <header className={`relative overflow-hidden rounded-2xl ${isMaterial ? "bg-materials-header" : "bg-primary"} px-6 py-10 md:px-10 md:py-12`}>
       <div className="absolute inset-0 bg-grid-light" aria-hidden />
       <div className="absolute -left-16 -top-24 h-64 w-64 rounded-full bg-accent/20 blur-3xl" aria-hidden />
       <div className="relative">

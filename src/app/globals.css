@@ -68,6 +68,19 @@
   --ease-brand: cubic-bezier(0.22, 1, 0.36, 1); /* motion token — src/design/tokens.ts MOTION.easing.outQuint */
 }
 
+/* Brand surface anchors — theme-independent statics (identical in light & dark,
+   matching pre-migration rendered output). Single source of truth:
+   src/design/tokens.ts BRAND. Closes Phase 4 M2: components must not
+   hardcode brand hex — consume via bg-brand-deep / bg-materials-header /
+   from-hero-from / via-hero-via / to-hero-to utilities. */
+@theme {
+  --color-brand-deep: #0f2830;
+  --color-materials-header: #12333f;
+  --color-hero-from: #0c2f3b;
+  --color-hero-via: #134450;
+  --color-hero-to: #1e5f74;
+}
+
 :root {
   --radius: 0.75rem; /* 12px card radius */
   --background: #f7f9fa;
@@ -233,7 +246,7 @@
 }
 .article-content ul,
 .article-content ol {
-  margin: 0.75rem 1.5rem;
+  margin: 0.75rem 0;
   padding-inline-start: 1rem;
 }
 .article-content ul { list-style: disc; }

@@ -119,15 +119,21 @@ export const COLORS: Record<ThemeMode, Readonly<Record<string, string>>> = {
   },
 };
 
-/** Brand anchors used by metadata (theme-color) and marketing surfaces. */
+/** Brand anchors used by metadata (theme-color) and marketing surfaces.
+ *  Phase 4 M2: each entry below is mirrored as a static `@theme` color in
+ *  src/app/globals.css (`--color-brand-deep`, `--color-materials-header`,
+ *  `--color-hero-from/via/to`) — components consume the Tailwind utilities,
+ *  never raw hex literals. */
 export const BRAND = {
   /** «سبز-آبی ساختمانی» — services identity */
   primary: COLORS.light.primary,
   /** amber accent */
   accent: COLORS.light.accent,
-  /** dark teal used on hero overlays / footer (Phase 4 migrates literals to these) */
+  /** dark teal used on hero overlays / footer — utility: `bg-brand-deep` */
   deep: "#0f2830",
+  /** home hero gradient — utilities: `from-hero-from / via-hero-via / to-hero-to` */
   heroOverlay: { from: "#0c2f3b", via: "#134450", to: "#1e5f74" },
+  /** materials hub header — utility: `bg-materials-header` */
   materialsHeader: "#12333f",
   themeColor: "#1e5f74",
 } as const;

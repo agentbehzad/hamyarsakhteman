@@ -209,7 +209,7 @@ export default function AdminPanel({ sub }: { sub: string }) {
               <Link
                 key={n.key}
                 href={n.href}
-                className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${
                   sub === n.key ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground border"
                 }`}
               >
@@ -302,15 +302,16 @@ function LeadsAdmin() {
     <div>
       <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="فیلتر سریع وضعیت لیدها">
         {statusChips.map((c) => (
-          <button
+          <Button
             key={c.key}
             type="button"
             onClick={() => { setStatus(c.key); setPage(1); }}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            variant={status === c.key ? "default" : "outline"}
+            className={
               status === c.key
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary"
-            }`}
+                ? "h-auto rounded-full border border-primary px-3 py-1.5 gap-1.5 text-xs font-medium shadow-none hover:bg-primary"
+                : "h-auto rounded-full border border-border bg-card px-3 py-1.5 gap-1.5 text-xs font-medium text-muted-foreground shadow-none hover:border-primary hover:bg-card hover:text-primary dark:border-border dark:bg-card dark:hover:bg-card"
+            }
           >
             {c.label}
             {c.count !== null && (
@@ -318,7 +319,7 @@ function LeadsAdmin() {
                 {toFa(c.count)}
               </span>
             )}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
@@ -934,12 +935,13 @@ function ProsAdmin() {
                           تأیید سریع
                         </Button>
                       )}
-                      <button
+                      <Button
+                        variant="link"
                         onClick={() => { setNotesFor(p); setNotes(p.verificationNotes || ""); }}
-                        className="text-[11px] text-primary hover:underline"
+                        className="h-auto gap-1 p-0 text-[11px] font-normal underline-offset-0"
                       >
-                        <Pencil className="inline h-3 w-3" aria-hidden /> {p.verificationNotes ? "ویرایش یادداشت" : "افزودن یادداشت"}
-                      </button>
+                        <Pencil className="size-3" aria-hidden /> {p.verificationNotes ? "ویرایش یادداشت" : "افزودن یادداشت"}
+                      </Button>
                     </div>
                   </TableCell>
                   <TableCell className="text-center">

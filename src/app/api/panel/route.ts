@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireAuth, recomputeProRating } from "@/lib/server-utils";
 import { isValidMobile, faToEnDigits } from "@/lib/format";
@@ -8,6 +9,69 @@ export const dynamic = "force-dynamic";
 function err(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status });
 }
+
+/* ------------------------------------------------------------------
+ * Zod validation for panel POST bodies (audit hardening).
+ * requireAuth runs BEFORE validation; the per-action schemas mirror the
+ * payloads the panel UIs send and the Prisma model fields.
+ * ------------------------------------------------------------------ */
+const idField = z.string({ error: "شناسه نامعتبر است" }).min(1, "شناسه نامعتبر است");
+
+const updateProfileSchema = z.object({
+  action: z.literal("update-profile"),
+  fullName: z.string({ error: "نام را کامل وارد کنید" }),
+  phone: z.string().optional(),
+  citySlug: z.string().optional(),
+});
+
+const updateProSchema = z.object({
+  action: z.literal("update-pro"),
+  title: z.string({ error: "نام کسب‌وکار را وارد کنید" }),
+  bio: z.string().optional(),
+  address: z.string().optional(),
+  phone: z.string().optional(),
+  whatsapp: z.string().optional(),
+});
+
+const updateLeadStatusSchema = z.object({
+  action: z.literal("update-lead-status"),
+  leadId: idField,
+  status: z.enum(["new", "contacted", "won", "lost"], "وضعیت نامعتبر است"),
+  proResponseNote: z.string().optional(),
+});
+
+const submitReviewSchema = z.object({
+  action: z.literal("submit-review"),
+  proId: idField,
+  rating: z.number({ error: "امتیاز باید بین ۱ تا ۵ باشد" }),
+  comment: z.string({ error: "متن نظر حداقل ۱۰ کاراکتر باشد" }),
+  leadId: z.string().optional(),
+});
+
+const addProjectSchema = z.object({
+  action: z.literal("add-project"),
+  title: z.string({ error: "عنوان نمونه‌کار را وارد کنید" }),
+  description: z.string({ error: "توضیح نمونه‌کار را بنویسید" }),
+  beforeImage: z.string().optional(),
+  afterImage: z.string().optional(),
+  gallery: z.array(z.string(), "گالری باید آرایه آدرس تصویر باشد").optional(),
+});
+
+const toggleProjectSchema = z.object({
+  action: z.literal("toggle-project"),
+  id: idField,
+});
+
+const panelPostSchema = z.discriminatedUnion("action", [
+  updateProfileSchema,
+  updateProSchema,
+  updateLeadStatusSchema,
+  submitReviewSchema,
+  addProjectSchema,
+  toggleProjectSchema,
+]);
+
+type PanelPostBody = z.infer<typeof panelPostSchema>;
 
 export async function GET(req: NextRequest) {
   try {
@@ -185,9 +249,16 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    // Authorization first — validation never decides access.
     const user = await requireAuth(req);
-    const body = await req.json();
-    const action = body?.action;
+
+    const raw = (await req.json().catch(() => null)) as { action?: unknown } | null;
+    const parsed = panelPostSchema.safeParse(raw);
+    if (!parsed.success) {
+      return err(parsed.error.issues[0]?.message || "ورودی نامعتبر است");
+    }
+    const body: PanelPostBody = parsed.data;
+    const action = body.action;
 
     if (action === "update-profile") {
       const fullName = String(body.fullName || "").trim();

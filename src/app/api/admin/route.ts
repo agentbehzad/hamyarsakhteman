@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireAdmin, logAudit, recomputeProRating, generateTrackingCode } from "@/lib/server-utils";
 import { loadTaxonomy, subtreeIds } from "@/lib/server-taxonomy";
@@ -8,6 +9,126 @@ export const dynamic = "force-dynamic";
 function err(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status });
 }
+
+/* ------------------------------------------------------------------
+ * Zod validation for admin POST bodies (audit hardening).
+ * requireAdmin runs BEFORE any of this — validation only decides whether
+ * the payload is well-formed, never whether the caller is authorized.
+ * Field shapes mirror the Prisma models (Lead.status, Pro.verified/
+ * isActive, Category.type/level, Post.published, ...) and the payloads
+ * the admin UI actually sends (e.g. `parentId: string | null`).
+ * ------------------------------------------------------------------ */
+const idField = z.string({ error: "شناسه نامعتبر است" }).min(1, "شناسه نامعتبر است");
+
+const setLeadSchema = z.object({
+  action: z.literal("set-lead"),
+  id: idField,
+  status: z.enum(["new", "contacted", "won", "lost"], "وضعیت لید نامعتبر است").optional(),
+  commissionPaid: z.boolean("مقدار نامعتبر است").optional(),
+});
+
+const setProSchema = z.object({
+  action: z.literal("set-pro"),
+  id: idField,
+  verified: z.boolean("مقدار نامعتبر است").optional(),
+  isActive: z.boolean("مقدار نامعتبر است").optional(),
+  verificationNotes: z.string({ error: "یادداشت تأیید باید متن باشد" }).max(2000).optional(),
+});
+
+const setReviewSchema = z.object({
+  action: z.literal("set-review"),
+  id: idField,
+  isApproved: z.boolean("مقدار نامعتبر است"),
+});
+
+const setMaterialInquirySchema = z
+  .object({
+    action: z.literal("set-material-inquiry"),
+    id: idField,
+    status: z.enum(["new", "contacted", "done", "canceled"], "وضعیت استعلام نامعتبر است").optional(),
+    commissionPaid: z.boolean("مقدار نامعتبر است").optional(),
+  })
+  .refine((d) => d.status !== undefined || d.commissionPaid !== undefined, {
+    message: "مقدار نامعتبر",
+  });
+
+const saveCategorySchema = z.object({
+  action: z.literal("save-category"),
+  id: z.string().optional(),
+  name: z.string({ error: "نام دسته را وارد کنید" }),
+  parentId: z.string().nullable().optional(),
+  type: z.enum(["service", "material"], "نوع دسته نامعتبر است").optional(),
+  slug: z.string().optional(),
+  order: z.number().optional(),
+  commissionRate: z.number("نرخ کمیسیون باید عدد باشد").optional(),
+  isActive: z.boolean("مقدار نامعتبر است").optional(),
+  description: z.string().optional(),
+  icon: z.string().optional(),
+});
+
+const deleteCategorySchema = z.object({
+  action: z.literal("delete-category"),
+  id: idField,
+});
+
+const saveCitySchema = z.object({
+  action: z.literal("save-city"),
+  id: z.string().optional(),
+  name: z.string({ error: "نام شهر را وارد کنید" }),
+  slug: z.string().optional(),
+  province: z.string().optional(),
+  isActive: z.boolean("مقدار نامعتبر است").optional(),
+});
+
+const savePostSchema = z.object({
+  action: z.literal("save-post"),
+  id: z.string().optional(),
+  title: z.string({ error: "عنوان مقاله را وارد کنید" }),
+  excerpt: z.string({ error: "خلاصه مقاله حداقل ۲۰ کاراکتر باشد" }),
+  content: z.string({ error: "متن مقاله حداقل ۱۰۰ کاراکتر باشد" }),
+  category: z.string().optional(),
+  keywords: z.array(z.string(), "کلیدواژه‌ها باید آرایه متن باشند").optional(),
+  seoTitle: z.string().optional(),
+  seoDescription: z.string().optional(),
+  coverImage: z.string().optional(),
+  published: z.boolean("مقدار نامعتبر است").optional(),
+  slug: z.string().optional(),
+});
+
+const deletePostSchema = z.object({
+  action: z.literal("delete-post"),
+  id: idField,
+});
+
+const saveSettingsSchema = z.object({
+  action: z.literal("save-settings"),
+  values: z
+    .record(
+      z.string(),
+      z.union([z.string(), z.number(), z.boolean()], "مقدار تنظیم نامعتبر است")
+    )
+    .optional(),
+});
+
+const createTestLeadSchema = z.object({
+  action: z.literal("create-test-lead"),
+});
+
+const adminPostSchema = z.discriminatedUnion("action", [
+  setLeadSchema,
+  setProSchema,
+  setReviewSchema,
+  setMaterialInquirySchema,
+  saveCategorySchema,
+  deleteCategorySchema,
+  saveCitySchema,
+  savePostSchema,
+  deletePostSchema,
+  saveSettingsSchema,
+  createTestLeadSchema,
+]);
+
+type AdminPostBody = z.infer<typeof adminPostSchema>;
 
 export async function GET(req: NextRequest) {
   try {
@@ -502,15 +623,31 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    // Authorization first — validation never decides access.
     const admin = await requireAdmin(req);
-    const body = await req.json();
-    const action = String(body?.action || "");
+
+    const raw = (await req.json().catch(() => null)) as { action?: unknown } | null;
+    const KNOWN_ACTIONS = new Set([
+      "set-lead", "set-pro", "set-review", "set-material-inquiry",
+      "save-category", "delete-category", "save-city", "save-post",
+      "delete-post", "save-settings", "create-test-lead",
+    ]);
+    const rawAction = typeof raw?.action === "string" ? raw.action : "";
+    if (!KNOWN_ACTIONS.has(rawAction)) return err("عملیات نامشخص");
+
+    // Zod validation (per-action schema, fields mirror the Prisma models).
+    const parsed = adminPostSchema.safeParse(raw);
+    if (!parsed.success) {
+      return err(parsed.error.issues[0]?.message || "ورودی نامعتبر است");
+    }
+    const body: AdminPostBody = parsed.data;
+    const action = body.action;
 
     if (action === "set-lead") {
-      const lead = await db.lead.findUnique({ where: { id: String(body.id || "") } });
+      const lead = await db.lead.findUnique({ where: { id: body.id } });
       if (!lead) return err("لید یافت نشد", 404);
       const data: Record<string, unknown> = {};
-      if (body.status && ["new", "contacted", "won", "lost"].includes(body.status)) {
+      if (body.status) {
         data.status = body.status;
       }
       if (typeof body.commissionPaid === "boolean") data.commissionPaid = body.commissionPaid;
@@ -526,7 +663,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "set-pro") {
-      const pro = await db.pro.findUnique({ where: { id: String(body.id || "") } });
+      const pro = await db.pro.findUnique({ where: { id: body.id } });
       if (!pro) return err("متخصص یافت نشد", 404);
       const data: Record<string, unknown> = {};
       if (typeof body.verified === "boolean") data.verified = body.verified;
@@ -540,7 +677,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "set-review") {
-      const review = await db.review.findUnique({ where: { id: String(body.id || "") } });
+      const review = await db.review.findUnique({ where: { id: body.id } });
       if (!review) return err("نظر یافت نشد", 404);
       if (typeof body.isApproved !== "boolean") return err("مقدار نامعتبر");
       await db.review.update({
@@ -558,10 +695,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "set-material-inquiry") {
-      const inquiry = await db.materialInquiry.findUnique({ where: { id: String(body.id || "") } });
+      const inquiry = await db.materialInquiry.findUnique({ where: { id: body.id } });
       if (!inquiry) return err("استعلام یافت نشد", 404);
       const data: Record<string, unknown> = {};
-      if (typeof body.status === "string" && ["new", "contacted", "done", "canceled"].includes(body.status)) {
+      if (body.status) {
         data.status = body.status;
       }
       if (typeof body.commissionPaid === "boolean") data.commissionPaid = body.commissionPaid;
@@ -584,7 +721,9 @@ export async function POST(req: NextRequest) {
       // Resolve parent (5-level taxonomy): level and type are derived, never set by client
       let parentId: string | null = null;
       let level = 1;
-      let type = ["service", "material"].includes(body.type) ? body.type : "service";
+      // zod already narrows body.type to "service" | "material" | undefined;
+      // root ancestor type (from DB) is a plain string, hence the annotation.
+      let type: string = body.type ?? "service";
       if (body.parentId) {
         const parent = await db.category.findUnique({ where: { id: String(body.parentId) } });
         if (!parent) return err("دسته والد یافت نشد", 404);
@@ -600,7 +739,7 @@ export async function POST(req: NextRequest) {
         }
         type = root.type;
       } else {
-        type = ["service", "material"].includes(body.type) ? body.type : "service";
+        type = body.type ?? "service";
       }
 
       if (body.id) {
@@ -776,7 +915,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "save-settings") {
-      const values: Record<string, string> = body.values || {};
+      const values: Record<string, string | number | boolean> = body.values || {};
       for (const [key, value] of Object.entries(values)) {
         await db.setting.upsert({
           where: { key },

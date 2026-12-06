@@ -6,7 +6,7 @@ import { HardHat } from "lucide-react";
 import {
   Breadcrumbs, JsonLd, breadcrumbJsonLd, Spinner, EmptyState, SectionHeading,
 } from "@/components/site/shared";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ProjectCard } from "@/components/site/cards";
 import { useFetch } from "@/components/site/use-fetch";
 import { faDate } from "@/lib/format";
@@ -71,21 +71,21 @@ export function ProjectDetail({ id }: { id: string }) {
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <figure className="overflow-hidden rounded-xl border bg-card shadow-sm">
-          <div className="relative aspect-[4/3] bg-muted cursor-zoom-in" onClick={() => setZoomed("before")}>
+          <button type="button" aria-label="بزرگ‌نمایی تصویر قبل از اجرا" className="relative block aspect-[4/3] w-full bg-muted cursor-zoom-in" onClick={() => setZoomed("before")}>
             {project.beforeImage && (
               <Image src={project.beforeImage} alt={`${project.title} — قبل از اجرا در ${project.cityName}`} fill sizes="(max-width: 640px) 100vw, 480px" className="object-cover" />
             )}
-            <span className="absolute top-3 right-3 rounded-lg bg-black/60 px-3 py-1 text-sm font-bold text-white">قبل</span>
-          </div>
+            <span className="absolute top-3 start-3 rounded-lg bg-black/60 px-3 py-1 text-sm font-bold text-white">قبل</span>
+          </button>
           <figcaption className="p-3 text-center text-sm text-muted-foreground">وضعیت قبل از اجرا</figcaption>
         </figure>
         <figure className="overflow-hidden rounded-xl border bg-card shadow-sm">
-          <div className="relative aspect-[4/3] bg-muted cursor-zoom-in" onClick={() => setZoomed("after")}>
+          <button type="button" aria-label="بزرگ‌نمایی تصویر نتیجه اجرا" className="relative block aspect-[4/3] w-full bg-muted cursor-zoom-in" onClick={() => setZoomed("after")}>
             {project.afterImage && (
               <Image src={project.afterImage} alt={`${project.title} — بعد از اجرا در ${project.cityName}`} fill sizes="(max-width: 640px) 100vw, 480px" className="object-cover" />
             )}
-            <span className="absolute top-3 left-3 rounded-lg bg-emerald-700/80 px-3 py-1 text-sm font-bold text-white">بعد</span>
-          </div>
+            <span className="absolute top-3 end-3 rounded-lg bg-emerald-700/80 px-3 py-1 text-sm font-bold text-white">بعد</span>
+          </button>
           <figcaption className="p-3 text-center text-sm text-muted-foreground">نتیجه نهایی اجرا</figcaption>
         </figure>
       </div>
@@ -114,6 +114,7 @@ export function ProjectDetail({ id }: { id: string }) {
           className="p-0 bg-transparent border-0 shadow-none sm:max-w-4xl"
         >
           <DialogTitle className="sr-only">مشاهده تصویر در اندازه کامل</DialogTitle>
+          <DialogDescription className="sr-only">برای بستن کلید Escape را بزنید.</DialogDescription>
           <div className="relative h-[80vh] w-full">
             {zoomed && (
               <Image

@@ -16,7 +16,7 @@ export function ProCard({ pro }: { pro: ProCardData }) {
     <article className="group card-lift relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-soft hover:shadow-soft-lg hover:border-primary/30">
       {/* plan ribbon */}
       {isProPlan && (
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-accent-foreground shadow-sm">
+        <span className="absolute start-3 top-3 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-accent-foreground shadow-sm">
           <Sparkles className="h-3 w-3" aria-hidden />
           ویژه
         </span>
@@ -121,7 +121,7 @@ export function PostCard({ post }: { post: PostCardData }) {
         ) : (
           <div className="absolute inset-0 bg-dots" aria-hidden />
         )}
-        <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-3 py-1 text-xs font-bold text-white backdrop-blur">
+        <span className="absolute bottom-2 start-2 rounded-full bg-black/55 px-3 py-1 text-xs font-bold text-white backdrop-blur">
           {post.category}
         </span>
       </Link>
@@ -153,13 +153,13 @@ export function ProjectCard({ project }: { project: ProjectData }) {
           {project.beforeImage && (
             <Image src={project.beforeImage} alt={`${project.title} — قبل از بازسازی در ${project.cityName}`} fill sizes="(max-width: 768px) 50vw, 300px" className="object-cover" />
           )}
-          <span className="absolute bottom-2 right-2 rounded-md bg-black/65 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">قبل</span>
+          <span className="absolute bottom-2 start-2 rounded-md bg-black/65 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">قبل</span>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           {project.afterImage && (
             <Image src={project.afterImage} alt={`${project.title} — بعد از بازسازی در ${project.cityName}`} fill sizes="(max-width: 768px) 50vw, 300px" className="object-cover" />
           )}
-          <span className="absolute bottom-2 left-2 rounded-md bg-emerald-700/85 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">بعد</span>
+          <span className="absolute bottom-2 end-2 rounded-md bg-emerald-700/85 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">بعد</span>
         </div>
       </div>
       <div className="flex flex-1 flex-col p-5">

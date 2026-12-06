@@ -1,37 +1,40 @@
 /**
- * HamyarSakhteman — Design Tokens (single source of truth)
+ * TARAZ (تراز) — Design Tokens (single source of truth)
  * ========================================================
- * Phase 3 of the OMEGA upgrade. Architecture pattern adopted from the
- * Kashi design system (MIT, © 2026 Kashi contributors) — see
- * docs/PHASE2_DESIGN_RESEARCH.md. License compliance notes will live in
- * docs/THIRD_PARTY_NOTICES.md from the first vendored component onward.
+ * OMEGA ∞ v2 Wave 1: brand migration to the TARAZ identity. The token
+ * architecture is unchanged (OMEGA 9 phases 3–8): this file mirrors
+ * src/app/globals.css (`:root` / `.dark`) and feeds `bun run check:contrast`.
+ *
+ * Seed palette (transformation master prompt §6):
+ *   Ink #101A24 · Taraz Teal #0E4A52 · Datum Amber #F2A413
+ *   Background #F6F4F0 · Surface #FFFFFF · Border #E4E0D8 · Muted #5B6670
+ *   Success #1F7A4D · Warning #B36B00 · Danger #B3261E · Info #1F5FA8
+ *
+ * Seed → token derivations (gate-driven, documented):
+ *   - light warning #B36B00 → #A55F00: neither white (4.18) nor Ink (4.20)
+ *     reaches 4.5:1 on the seed value; darkened one step (white 4.91).
+ *     Ink-on-Datum-Amber remains the signal pattern via the accent pair (8.45).
+ *   - --border is the interactive/UI-boundary token and must hold ≥3.0
+ *     non-text (WCAG 1.4.11). The seed's #E4E0D8 is a 1.2:1 paper hairline,
+ *     so it becomes the decorative `--hairline` token (datum grid + static
+ *     separators) and `--border` uses warm graphite #7A7568.
+ *   - Dark mode derives TARAZ tints (seed defines light only): primary is a
+ *     lightened teal #6FB0B8; Datum Amber stays #F2A413 with Ink text.
  *
  * Contract:
  * 1. Every value in COLORS must match its CSS counterpart in
  *    src/app/globals.css (`:root` / `.dark`). The sync gate inside
  *    `bun run check:contrast` fails the build-check on any mismatch.
  * 2. Text contrast is enforced at WCAG AA (4.5:1 normal, 3:1 large).
- *    Non-text pairs (borders/inputs) are reported as warnings; the Phase 8
- *    a11y pass raised every pair to ≥3.0 (WCAG 1.4.11) — WARN remains as a
- *    regression guard.
+ *    Non-text pairs (borders/inputs) are hard WARNs below 3.0 — Phase 8
+ *    closure raised every pair to ≥3.0 and WARN remains a regression guard.
  * 3. Components must not hardcode brand hex. Import tokens from this file
- *    (Phase 4 migrates the audited M2 offenders).
+ *    or consume the CSS variables / Tailwind utilities.
  *
- * Value policy: all values equal the audited baseline (commit 4ee27eb)
- * EXCEPT four gate-driven AA fixes made in Phase 3:
- *   - light `success`   #16a34a → #15803d  (white text 3.30 → 5.01)
- *   - light `warning`   #d97706 → #b45309  (white text 3.18 → 5.02)
- *   - dark  `destructive` #ef4444 → #dc2626 (white text 3.76 → 4.83)
- *   - dark  `primary`   #3f8ba3 → #4d9ab3  (teal text on dark card 4.11 → 4.98;
- *     mirrors into dark ring/sidebar-primary — buttons improve to 5.99)
- *
- * Phase 8 (a11y) non-text AA closure — every border/input pair ≥3.0:
- *   - light border #dde6ea → #7c929d (vs bg 3.08 / vs card 3.25) · sidebar-border mirrors
- *   - light input  #cfdde3 → #708b96 (vs card 3.61)
- *   - light mat-border #fed7aa → #a5713c (vs mat-surface 3.93)
- *   - dark border #24353e → #5e7079 (vs bg 3.43 / vs card 3.08) · sidebar-border mirrors
- *   - dark input  #2c3f4a → #62737c (vs card 3.23)
- *   - dark mat-border #4a3324 → #a3764f (vs mat-surface 3.98)
+ * Value policy: all values equal the TARAZ seed EXCEPT the two documented
+ * derivations above. Sub-brand `mat-*` (بازار مصالح warm clay) is carried
+ * over unchanged from the audited OMEGA 9 baseline; revisit at the Wave 6
+ * materials rebuild.
  */
 
 export type ThemeMode = "light" | "dark";
@@ -39,29 +42,32 @@ export type ThemeMode = "light" | "dark";
 /** Full palette mirror of src/app/globals.css (:root / .dark). Keys are CSS var names without the leading `--`. */
 export const COLORS: Record<ThemeMode, Readonly<Record<string, string>>> = {
   light: {
-    background: "#f7f9fa",
-    foreground: "#1a2b32",
+    background: "#f6f4f0",
+    foreground: "#101a24",
     card: "#ffffff",
-    "card-foreground": "#1a2b32",
+    "card-foreground": "#101a24",
     popover: "#ffffff",
-    "popover-foreground": "#1a2b32",
-    primary: "#1e5f74",
+    "popover-foreground": "#101a24",
+    primary: "#0e4a52",
     "primary-foreground": "#ffffff",
-    secondary: "#e8f0f2",
-    "secondary-foreground": "#163f4d",
-    muted: "#eef2f4",
-    "muted-foreground": "#5b6b73",
-    accent: "#f59e0b",
-    "accent-foreground": "#422f07",
-    destructive: "#dc2626",
+    secondary: "#e8e3da",
+    "secondary-foreground": "#0e4a52",
+    muted: "#efebe3",
+    "muted-foreground": "#5b6670",
+    accent: "#f2a413",
+    "accent-foreground": "#101a24",
+    destructive: "#b3261e",
     "destructive-foreground": "#ffffff",
-    "success": "#15803d", // Phase 3 AA fix (was #16a34a)
+    success: "#1f7a4d",
     "success-foreground": "#ffffff",
-    "warning": "#b45309", // Phase 3 AA fix (was #d97706)
+    warning: "#a55f00", // seed #b36b00 darkened one step for AA (white 4.91)
     "warning-foreground": "#ffffff",
-    border: "#7c929d",
-    input: "#708b96",
-    ring: "#1e5f74",
+    info: "#1f5fa8",
+    "info-foreground": "#ffffff",
+    hairline: "#e4e0d8", // seed border value — decorative, NOT a UI boundary
+    border: "#7a7568", // UI-boundary token — non-text ≥3.0
+    input: "#6e695e",
+    ring: "#0e4a52",
     "mat-primary": "#9a3412",
     "mat-strong": "#c2410c",
     "mat-accent": "#ea580c",
@@ -69,47 +75,50 @@ export const COLORS: Record<ThemeMode, Readonly<Record<string, string>>> = {
     "mat-surface": "#fff7ed",
     "mat-border": "#a5713c",
     "mat-muted": "#ffedd5",
-    "chart-1": "#1e5f74",
-    "chart-2": "#f59e0b",
-    "chart-3": "#16a34a",
-    "chart-4": "#7c3aed",
-    "chart-5": "#0891b2",
+    "chart-1": "#0e4a52",
+    "chart-2": "#f2a413",
+    "chart-3": "#1f7a4d",
+    "chart-4": "#1f5fa8",
+    "chart-5": "#a5713c",
     sidebar: "#ffffff",
-    "sidebar-foreground": "#1a2b32",
-    "sidebar-primary": "#1e5f74",
+    "sidebar-foreground": "#101a24",
+    "sidebar-primary": "#0e4a52",
     "sidebar-primary-foreground": "#ffffff",
-    "sidebar-accent": "#e8f0f2",
-    "sidebar-accent-foreground": "#163f4d",
-    "sidebar-border": "#7c929d",
-    "sidebar-ring": "#1e5f74",
-    "scrollbar-thumb": "#b9c9d1",
-    "scrollbar-thumb-hover": "#8fa7b2",
-    "scrollbar-slim": "#b9cbd3",
+    "sidebar-accent": "#e8e3da",
+    "sidebar-accent-foreground": "#0e4a52",
+    "sidebar-border": "#7a7568",
+    "sidebar-ring": "#0e4a52",
+    "scrollbar-thumb": "#c9c2b4",
+    "scrollbar-thumb-hover": "#8a8578",
+    "scrollbar-slim": "#c9c2b4",
   },
   dark: {
-    background: "#0f1a1f",
-    foreground: "#e8f0f2",
-    card: "#16242b",
-    "card-foreground": "#e8f0f2",
-    popover: "#16242b",
-    "popover-foreground": "#e8f0f2",
-    "primary": "#4d9ab3", // Phase 3 AA fix (was #3f8ba3): teal-on-dark-card 4.11 → 4.98
-    "primary-foreground": "#081418",
-    secondary: "#1d313a",
-    "secondary-foreground": "#cfe0e6",
-    muted: "#1d313a",
-    "muted-foreground": "#93a7b0",
-    accent: "#f59e0b",
-    "accent-foreground": "#201403",
-    "destructive": "#dc2626", // Phase 3 AA fix (was #ef4444)
+    background: "#0c1319",
+    foreground: "#e9e6df",
+    card: "#151c23",
+    "card-foreground": "#e9e6df",
+    popover: "#151c23",
+    "popover-foreground": "#e9e6df",
+    primary: "#6fb0b8", // lightened Taraz Teal — 7.02 on dark card
+    "primary-foreground": "#0b1218",
+    secondary: "#1b242c",
+    "secondary-foreground": "#e2e1db",
+    muted: "#1b242c",
+    "muted-foreground": "#a8a296",
+    accent: "#f2a413", // Datum Amber constant across modes — Ink text on top
+    "accent-foreground": "#101a24",
+    destructive: "#c6352c", // lightened danger for dark surfaces (white 5.32)
     "destructive-foreground": "#ffffff",
-    success: "#22c55e",
+    success: "#3fa96f",
     "success-foreground": "#052e12",
-    warning: "#f59e0b",
-    "warning-foreground": "#201403",
-    border: "#5e7079",
-    input: "#62737c",
-    ring: "#4d9ab3", // mirrors dark primary (Phase 3 AA fix)
+    warning: "#f2a413",
+    "warning-foreground": "#101a24",
+    info: "#6b9bd2",
+    "info-foreground": "#0b1218",
+    hairline: "#262b31",
+    border: "#77746a",
+    input: "#837f73",
+    ring: "#6fb0b8",
     "mat-primary": "#e07b48",
     "mat-strong": "#ea8a55",
     "mat-accent": "#f09a6a",
@@ -117,54 +126,56 @@ export const COLORS: Record<ThemeMode, Readonly<Record<string, string>>> = {
     "mat-surface": "#2b2018",
     "mat-border": "#a3764f",
     "mat-muted": "#362417",
-    sidebar: "#16242b",
-    "sidebar-foreground": "#e8f0f2",
-    "sidebar-primary": "#4d9ab3", // mirrors dark primary (Phase 3 AA fix)
-    "sidebar-primary-foreground": "#081418",
-    "sidebar-accent": "#1d313a",
-    "sidebar-accent-foreground": "#cfe0e6",
-    "sidebar-border": "#5e7079",
-    "sidebar-ring": "#4d9ab3", // mirrors dark primary (Phase 3 AA fix)
+    sidebar: "#151c23",
+    "sidebar-foreground": "#e9e6df",
+    "sidebar-primary": "#6fb0b8",
+    "sidebar-primary-foreground": "#0b1218",
+    "sidebar-accent": "#1b242c",
+    "sidebar-accent-foreground": "#e2e1db",
+    "sidebar-border": "#77746a",
+    "sidebar-ring": "#6fb0b8",
+    "scrollbar-thumb": "#3e434a",
+    "scrollbar-thumb-hover": "#6b685e",
+    "scrollbar-slim": "#3e434a",
   },
 };
 
 /** Brand anchors used by metadata (theme-color) and marketing surfaces.
- *  Phase 4 M2: each entry below is mirrored as a static `@theme` color in
- *  src/app/globals.css (`--color-brand-deep`, `--color-materials-header`,
- *  `--color-hero-from/via/to`) — components consume the Tailwind utilities,
- *  never raw hex literals. */
+ *  Each entry is mirrored as a static `@theme` color in src/app/globals.css
+ *  (`--color-brand-deep`, `--color-materials-header`, `--color-hero-from/via/to`)
+ *  — components consume the Tailwind utilities, never raw hex literals. */
 export const BRAND = {
-  /** «سبز-آبی ساختمانی» — services identity */
+  /** Taraz Teal — «تراز» primary */
   primary: COLORS.light.primary,
-  /** amber accent */
+  /** Datum Amber — the single signal color (≤5% of any screen, Ink text on top) */
   accent: COLORS.light.accent,
-  /** dark teal used on hero overlays / footer — utility: `bg-brand-deep` */
-  deep: "#0f2830",
+  /** deep teal for hero overlays / footer — utility: `bg-brand-deep` */
+  deep: "#0b2f35",
   /** home hero gradient — utilities: `from-hero-from / via-hero-via / to-hero-to` */
-  heroOverlay: { from: "#0c2f3b", via: "#134450", to: "#1e5f74" },
+  heroOverlay: { from: "#08272d", via: "#0b3a41", to: "#0e4a52" },
   /** materials hub header — utility: `bg-materials-header` */
-  materialsHeader: "#12333f",
-  themeColor: "#1e5f74",
+  materialsHeader: "#0b3a41",
+  themeColor: "#0e4a52",
 } as const;
 
 /** Chart palette for recharts (SVG fills — data series, not text). Synced with `chart-*` CSS vars. */
 export const CHARTS = {
   series: {
-    leads: "#1e5f74",
-    won: "#16a34a", // legacy green-600; unify with success token in Phase 4 if desired
-    contacted: "#f59e0b",
-    lost: "#dc2626",
-    violet: "#7c3aed",
-    cyan: "#0891b2",
+    leads: "#0e4a52",
+    won: "#1f7a4d",
+    contacted: "#f2a413",
+    lost: "#b3261e",
+    violet: "#1f5fa8",
+    cyan: "#a5713c",
   },
   neutral: {
-    grid: "#e5e7eb",
-    axisLabel: "#64748b",
-    cursor: "#94a3b8",
+    grid: "#e4e0d8",
+    axisLabel: "#5b6670",
+    cursor: "#a8a296",
   },
 } as const;
 
-/** Typography tokens. Vazirmatn Variable (100–900, OFL 1.1) closes audit gap H4. */
+/** Typography tokens. Vazirmatn Variable (100–900, OFL 1.1) — Persian type as architecture. */
 export const TYPOGRAPHY = {
   fontSans: '"Vazirmatn", Tahoma, Arial, sans-serif',
   fontMono: '"Vazirmatn", Tahoma, monospace',
@@ -187,9 +198,9 @@ export const MOTION = {
 
 /** Layered elevation — mirrors .shadow-soft / .shadow-soft-lg / .shadow-cta utilities. */
 export const ELEVATION = {
-  soft: "0 1px 2px rgba(18, 51, 63, 0.04), 0 4px 16px -2px rgba(18, 51, 63, 0.08)",
-  softLg: "0 2px 4px rgba(18, 51, 63, 0.05), 0 16px 40px -12px rgba(18, 51, 63, 0.18)",
-  cta: "0 1px 2px rgba(30, 95, 116, 0.24), 0 8px 20px -6px rgba(30, 95, 116, 0.35)",
+  soft: "0 1px 2px rgba(16, 26, 36, 0.04), 0 4px 16px -2px rgba(16, 26, 36, 0.08)",
+  softLg: "0 2px 4px rgba(16, 26, 36, 0.05), 0 16px 40px -12px rgba(16, 26, 36, 0.18)",
+  cta: "0 1px 2px rgba(14, 74, 82, 0.24), 0 8px 20px -6px rgba(14, 74, 82, 0.35)",
 } as const;
 
 // ─────────────────────────────────────────────────────────────────────────────

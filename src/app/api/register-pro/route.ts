@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/session";
+import { guardRateLimit } from "@/lib/rate-limit";
 import { isValidMobile, faToEnDigits } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+
+// Rate limit (audit C1 hardening): public write endpoint — 10 registrations per
+// hour per IP. See src/lib/rate-limit.ts for the full window table.
+const REGISTER_POINTS = 10;
+const REGISTER_WINDOW = 60 * 60; // 1 hour
 
 const schema = z.object({
   fullName: z.string().min(3, "نام و نام خانوادگی را کامل وارد کنید"),
@@ -18,6 +25,8 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const limited = await guardRateLimit(req, "register-pro", REGISTER_POINTS, REGISTER_WINDOW);
+  if (limited) return limited;
   try {
     const body = await req.json();
     const parsed = schema.safeParse({
@@ -89,8 +98,16 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    // C2 fix: session travels in the HttpOnly cookie — the token is NOT
+    // returned in the JSON body (same policy as the verify/login route).
+    const cookieSession = await getSession();
+    cookieSession.token = token;
+    cookieSession.profileId = profile.id;
+    cookieSession.role = profile.role;
+    await cookieSession.save();
+
     return NextResponse.json({
-      token,
+      ok: true,
       profile: {
         id: profile.id,
         email: profile.email,

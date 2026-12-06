@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { guardRateLimit } from "@/lib/rate-limit";
 import { loadTaxonomy, effectiveCommission } from "@/lib/server-taxonomy";
 
 export const dynamic = "force-dynamic";
+
+// Rate limit (audit C1 hardening): public write endpoint — 10 purchase
+// inquiries per hour per IP. See src/lib/rate-limit.ts for the full table.
+const INQUIRY_POINTS = 10;
+const INQUIRY_WINDOW = 60 * 60; // 1 hour
 
 const bodySchema = z.object({
   buyerName: z.string().trim().min(2, "نام را کامل وارد کنید").max(60),
@@ -32,6 +38,8 @@ async function generateInquiryCode(): Promise<string> {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = await guardRateLimit(req, "inquiries", INQUIRY_POINTS, INQUIRY_WINDOW);
+  if (limited) return limited;
   try {
     const parsed = bodySchema.safeParse(await req.json());
     if (!parsed.success) {

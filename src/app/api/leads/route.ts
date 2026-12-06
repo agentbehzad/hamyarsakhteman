@@ -2,10 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getAuthUser, generateTrackingCode } from "@/lib/server-utils";
+import { guardRateLimit } from "@/lib/rate-limit";
 import { loadTaxonomy, coverageIds, effectiveCommission } from "@/lib/server-taxonomy";
 import { maskPhone, isValidMobile, faToEnDigits } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+
+// Rate limit (audit C1 hardening): public write endpoint — 10 contact requests
+// per hour per IP. See src/lib/rate-limit.ts for the full window table.
+const LEADS_POINTS = 10;
+const LEADS_WINDOW = 60 * 60; // 1 hour
 
 const leadSchema = z
   .object({
@@ -22,6 +28,8 @@ const leadSchema = z
   });
 
 export async function POST(req: NextRequest) {
+  const limited = await guardRateLimit(req, "leads", LEADS_POINTS, LEADS_WINDOW);
+  if (limited) return limited;
   try {
     const body = await req.json();
     const parsed = leadSchema.safeParse({

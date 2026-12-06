@@ -11,8 +11,9 @@
  *    src/app/globals.css (`:root` / `.dark`). The sync gate inside
  *    `bun run check:contrast` fails the build-check on any mismatch.
  * 2. Text contrast is enforced at WCAG AA (4.5:1 normal, 3:1 large).
- *    Non-text pairs (borders/inputs) are reported as warnings — their
- *    improvement is scheduled for Phase 8 (a11y), not silently enforced.
+ *    Non-text pairs (borders/inputs) are reported as warnings; the Phase 8
+ *    a11y pass raised every pair to ≥3.0 (WCAG 1.4.11) — WARN remains as a
+ *    regression guard.
  * 3. Components must not hardcode brand hex. Import tokens from this file
  *    (Phase 4 migrates the audited M2 offenders).
  *
@@ -23,6 +24,14 @@
  *   - dark  `destructive` #ef4444 → #dc2626 (white text 3.76 → 4.83)
  *   - dark  `primary`   #3f8ba3 → #4d9ab3  (teal text on dark card 4.11 → 4.98;
  *     mirrors into dark ring/sidebar-primary — buttons improve to 5.99)
+ *
+ * Phase 8 (a11y) non-text AA closure — every border/input pair ≥3.0:
+ *   - light border #dde6ea → #7c929d (vs bg 3.08 / vs card 3.25) · sidebar-border mirrors
+ *   - light input  #cfdde3 → #708b96 (vs card 3.61)
+ *   - light mat-border #fed7aa → #a5713c (vs mat-surface 3.93)
+ *   - dark border #24353e → #5e7079 (vs bg 3.43 / vs card 3.08) · sidebar-border mirrors
+ *   - dark input  #2c3f4a → #62737c (vs card 3.23)
+ *   - dark mat-border #4a3324 → #a3764f (vs mat-surface 3.98)
  */
 
 export type ThemeMode = "light" | "dark";
@@ -50,15 +59,15 @@ export const COLORS: Record<ThemeMode, Readonly<Record<string, string>>> = {
     "success-foreground": "#ffffff",
     "warning": "#b45309", // Phase 3 AA fix (was #d97706)
     "warning-foreground": "#ffffff",
-    border: "#dde6ea",
-    input: "#cfdde3",
+    border: "#7c929d",
+    input: "#708b96",
     ring: "#1e5f74",
     "mat-primary": "#9a3412",
     "mat-strong": "#c2410c",
     "mat-accent": "#ea580c",
     "mat-ink": "#7c2d12",
     "mat-surface": "#fff7ed",
-    "mat-border": "#fed7aa",
+    "mat-border": "#a5713c",
     "mat-muted": "#ffedd5",
     "chart-1": "#1e5f74",
     "chart-2": "#f59e0b",
@@ -71,7 +80,7 @@ export const COLORS: Record<ThemeMode, Readonly<Record<string, string>>> = {
     "sidebar-primary-foreground": "#ffffff",
     "sidebar-accent": "#e8f0f2",
     "sidebar-accent-foreground": "#163f4d",
-    "sidebar-border": "#dde6ea",
+    "sidebar-border": "#7c929d",
     "sidebar-ring": "#1e5f74",
     "scrollbar-thumb": "#b9c9d1",
     "scrollbar-thumb-hover": "#8fa7b2",
@@ -98,15 +107,15 @@ export const COLORS: Record<ThemeMode, Readonly<Record<string, string>>> = {
     "success-foreground": "#052e12",
     warning: "#f59e0b",
     "warning-foreground": "#201403",
-    border: "#24353e",
-    input: "#2c3f4a",
+    border: "#5e7079",
+    input: "#62737c",
     ring: "#4d9ab3", // mirrors dark primary (Phase 3 AA fix)
     "mat-primary": "#e07b48",
     "mat-strong": "#ea8a55",
     "mat-accent": "#f09a6a",
     "mat-ink": "#ffd9bd",
     "mat-surface": "#2b2018",
-    "mat-border": "#4a3324",
+    "mat-border": "#a3764f",
     "mat-muted": "#362417",
     sidebar: "#16242b",
     "sidebar-foreground": "#e8f0f2",
@@ -114,7 +123,7 @@ export const COLORS: Record<ThemeMode, Readonly<Record<string, string>>> = {
     "sidebar-primary-foreground": "#081418",
     "sidebar-accent": "#1d313a",
     "sidebar-accent-foreground": "#cfe0e6",
-    "sidebar-border": "#24353e",
+    "sidebar-border": "#5e7079",
     "sidebar-ring": "#4d9ab3", // mirrors dark primary (Phase 3 AA fix)
   },
 };

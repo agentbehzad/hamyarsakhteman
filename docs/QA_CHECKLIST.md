@@ -9,8 +9,8 @@
 | 1 | بارگذاری صفحه اصلی | ✅ | curl `/` = 200؛ dev.log رندر 42–120ms |
 | 2 | ناوبری | ✅ | app-shell Router + هدر/فوتر فعال |
 | 3 | احراز هویت (OTP) | ✅* | api/auth `request-code`/`verify` + Session 30d (*دمو: کد در پاسخ — C1) |
-| 4 | داشبورد کارفرما | ✅* | dashboard-user + api/panel (*بازبینی بصری در فاز ۷) |
-| 5 | داشبورد متخصص | ✅* | dashboard-pro: leads/commissions (*بازبینی فاز ۷) |
+| 4 | داشبورد کارفرما | ✅ | dashboard-user + api/panel — فاز ۷: بازبینی بصری + E2E (نمای کلی، ثبت نظر با شاهد DB، موبایل ۳۷۵) |
+| 5 | داشبورد متخصص | ✅ | dashboard-pro: leads/commissions — فاز ۷: بازبینی بصری + E2E (تغییر وضعیت لید، یادداشت پاسخ، QuickActions) |
 | 6 | ثبت‌نام متخصص | ✅ | api/register-pro با zod کامل (۱۰ قانون) |
 | 7 | جریان تأیید | ✅ | admin pros verify + ActionQueue + hs-admin-mutate |
 | 8 | جست‌وجو | ✅* | فیلتر شهر/دسته در pros/market (*تعامل در فاز ۶ سنجیده می‌شود) |
@@ -22,8 +22,8 @@
 | 14 | مسیرهای بلاگ | ✅ | `/blog`, `/blog/[slug]`, `/blog/category/[x]` |
 | 15 | sitemap | ✅ | `/sitemap.xml` = 200؛ شامل تاکسونومی×شهر |
 | 16 | metadata معتبر | ⚠️ | معتبر ولی سراسری — per-route در فاز ۶ |
-| 17 | موبایل RTL | ✅* | تست‌های قبلی 375px بدون overflow (*پس از هر بازطراحی تکرار می‌شود) |
-| 18 | صفر خطای کنسول بحرانی | ✅* | جلسات قبلی Agent Browser (*پس از هر تسک تکرار) |
+| 17 | موبایل RTL | ✅ | فاز ۷: admin/commissions/user/pro در 375px بدون overflow افقی |
+| 18 | صفر خطای کنسول بحرانی | ✅ | فاز ۷: سه پنل در Agent Browser — صفر خطا و صفر هشدار |
 | 19 | build تولید | ➖ | ممنوع در سندباکس؛ جایگزین: tsc صفر + eslint صفر (تأیید شد) |
 
 ## روال هر تسک (Part 8 مأموریت)

@@ -88,3 +88,42 @@
 - [x] mega menu: hover باز می‌کند، click وضعیت را toggle می‌کند (با Button جدید)
 - [x] موبایل: Sheet باز، toggle زیرمجموعه، CTA ورود (asChild + Link) ناوبری درست
 - [x] صفر خطای کنسول · بدون اسکرول افقی · footer در overflow طبیعی پایین می‌رود
+
+## ۷. سجل مهاجرت فاز ۷ — داشبورد و ادمین (Workspace + Control Room)
+
+هدف: حذف پیاده‌سازی‌های موازی در سه پنل (کارفرما / متخصص / مدیریت) با «مهاجرت حفظ-تصویر»؛ منطق کسب‌وکار و authz دست‌نخورده (همان endpointها، همان payloadها، همان dispatchهای `hs-admin-mutate`).
+
+### مصرف‌گیری‌شده در فاز ۷
+
+| primitive | جای مهاجرت | یادداشت |
+|---|---|---|
+| `ui/card` | kit `KpiCard` | الگوی فاز ۶: `gap-0 rounded-2xl py-4` + CardContent `px-4` — همهٔ KPIهای سه پنل |
+| `ui/button` asChild | kit `QuickActions` (جدید) | سه کپی دستی tile یکسان در user/pro/admin → یک پیاده‌سازی واحد در dashboard-kit؛ آیکن با `size-*` |
+| `ui/button` | فیلترهای قرصی «لیدها» و «مرکز تسویه کمیسیون» | active=`default` / inactive=`outline` + overrideهای حفظ-تصویر (`rounded-full h-auto shadow-none`)؛ قبلاً بدون focus-ring بودند |
+| `ui/button` | دکمه‌های گردش وضعیت لید + «یادداشت پاسخ» در پنل متخصص | همان الگوی variant/override |
+| `ui/button` ghost | ستاره‌های امتیازدهی (ReviewDialog) | آیکن با `size-8` طبق قرارداد `[&_svg]`؛ hover زمینه خنثی شد (رفتار قبلی: بدون hover-bg) |
+| `ui/button` link | دکمهٔ متنی «ویرایش/افزودن یادداشت» جدول متخصصان ادمین | `underline-offset-0` برای حفظ ظاهر قبلی |
+
+### تکمیل‌های a11y (بدون تغییر ساختار)
+
+- focus-visible ring قراردادی روی تب‌های پنل (user/pro) و لینک‌های نوار کناری ادمین — ساختار Link حفظ شد (بند استثناها)
+- `DialogDescription` sr-only فارسی برای ReviewDialog (رفع هشدار Radix)
+
+### حذف پیاده‌سازی موازی
+
+- `EmptyProBlock` در `construction-dashboard.tsx` — کپی دقیق kit `EmptyBlock`؛ حذف و جایگزینی با import
+
+### استثناهای ثبت‌شدهٔ فاز ۷ (عمداً مهاجرت‌نشده)
+
+1. تب‌های پنل (user/pro) و نوار کناری ادمین — ناوبری href-محور با hash-router؛ Radix Tabs مدل value-محور دارد و تبدیل، مسیریابی SPA را می‌شکند. focus ring اضافه شد، ساختار ماند.
+2. نوارهای «قیف تبدیل لید» — رنگ اختصاصی هر مرحله + حداقل-پهنای ۱٪ برای مرحلهٔ خالی؛ `ui/progress` مبتنی بر transform است و کف ۱٪ را بدون aria-valuenow نادرست نمی‌دهد. الگوی aria صادق قبلی حفظ شد.
+3. پنل‌های دادهٔ `<section>` (ChartCard، جدول‌ها، feed فعالیت، TopProsBoard، ActionQueue) — معناشناسی section/ol/ul حفظ می‌شود؛ Card یک div است و تبدیل، تنزل معنایی می‌دهد (همان منطق استثنای ۱ فاز ۶).
+4. chipهای وضعیت inline (STATUS_COLORS/MI_STATUS_COLORS، منتشرشده/پیش‌نویس، خرید تأییدشده) — استثنای ۳ فاز ۶.
+
+### گیت‌های پذیرش فاز ۷
+
+- [x] `bun run lint` صفر · `bunx tsc --noEmit` صفر
+- [x] E2E مرورگر: /admin (داشبورد، لیدها + جزئیات/Escape، کمیسیون‌ها + Switch/AlertDialog، متخصصان) · /dashboard کارفرما (نمای کلی، ثبت نظر: ستاره ۴ + متن + ثبت با شاهد DB) · /dashboard/pro (نمای کلی، تغییر وضعیت لید، یادداشت پاسخ) — همه سبز
+- [x] موبایل ۳۷۵: بدون سرریز افقی؛ KPIها دو ستونه
+- [x] صفر خطای کنسول · footer در overflow طبیعی پایین می‌رود (gap=0)
+- [x] منطق کسب‌وکار و authz دست‌نخورده: endpointها/payloadها/audit log همان قبلی

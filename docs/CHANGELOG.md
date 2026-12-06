@@ -2,6 +2,20 @@
 
 فرمت: Keep a Changelog · نسخه‌گذاری بر اساس فازهای مأموریت OMEGA
 
+## [Phase 7 — Dashboards & Admin (Workspace + Control Room)] — 2026-12-05
+
+### Changed
+- `dashboard-kit.tsx`: KpiCard → ui/card (الگوی حفظ-تصویر `gap-0 py-4 px-4`؛ مصرف در هر سه پنل) + کامپوننت جدید `QuickActions` با ui/button asChild — جایگزین سه کپی دستی tile در user/pro/admin
+- فیلترهای قرصی ادمین (لیدها/مرکز تسویه)، دکمه‌های گردش وضعیت و «یادداشت پاسخ» پنل متخصص، ستاره‌های امتیازدهی ReviewDialog، دکمهٔ متنی یادداشت متخصصان ادمین → ui/button با overrideهای حفظ-تصویر؛ focus-visible ring قراردادی برای همگان
+- `construction-dashboard.tsx`: حذف `EmptyProBlock` (کپی دستی kit `EmptyBlock` — نقض قرارداد بدون-پیاده‌سازی-موازی)
+- تکمیل a11y: focus ring روی تب‌های پنل‌ها و نوار کناری ادمین + `DialogDescription` sr-only فارسی در ReviewDialog
+
+### Verification
+- lint صفر · tsc صفر · E2E سه پنل در Agent Browser (دسکتاپ ۱۲۸۰ + موبایل ۳۷۵) · صفر خطای کنسول · ثبت نظر و تغییر وضعیت لید با شاهد DB · footer در overflow طبیعی
+
+### Known limitations
+- استثناهای ثبت‌شدهٔ فاز ۷ در COMPONENT_STANDARDS §۷: تب‌های href-محور (Radix Tabs ناسازگار با hash-router)، نوارهای قیف تبدیل (کف ۱٪ + رنگ مرحله‌ای)، پنل‌های `<section>` داده، chipهای وضعیت inline
+
 ## [Phase 3 — Design Tokens] — 2026-12-04
 
 ### Added

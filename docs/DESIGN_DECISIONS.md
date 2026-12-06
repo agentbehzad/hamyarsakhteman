@@ -42,3 +42,29 @@ Format: decision · alternatives considered · reason · date.
   architecture intact, stays out of sitemap/robots, and is visible in the
   sandbox preview. Marked noindex via robots rules.
 - Date: 2026-12-06.
+
+## D-007 — Border/hairline token split (TARAZ seed conflict)
+- Facts: seed border #E4E0D8 is 1.2:1 vs background — below the ≥3:1
+  non-text rule the master prompt itself mandates for UI boundaries.
+- Decision: seed value becomes decorative `--hairline` (datum grid, static
+  separators); audited `--border` uses warm graphite #7A7568 (light) /
+  #77746A (dark), holding 3.67–4.59 non-text.
+- Alternatives: keep seed border and drop the non-text pairs (violates §2).
+- Date: 2026-12-06.
+
+## D-008 — Warning token darkened one AA step
+- Facts: on seed #B36B00, neither white (4.18) nor Ink (4.20) reaches 4.5:1.
+- Decision: light warning = #A55F00 (white 4.91). Ink-on-Datum-Amber remains
+  the signal pattern via the accent pair (8.45); dark warning = amber #F2A413
+  with Ink text.
+- Date: 2026-12-06.
+
+## D-009 — SVG-only brand/icon assets in repo; rasters at deploy time
+- Facts: GitHub MCP `push_files` is a text pipeline; PNG binaries cannot be
+  pushed reliably from this sandbox (no git credentials — D-002).
+- Decision: all brand assets are SVG text (`design-system/assets/brand/`,
+  deployed copies `public/brand/`, favicon `src/app/icon.svg`). PNG rasters
+  (OG image, apple-touch-icon, store icons) are generated at deploy from
+  `og-template.svg` / marks. `public/brand/*` must stay byte-identical to
+  `assets/brand/*`.
+- Date: 2026-12-06.

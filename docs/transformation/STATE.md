@@ -6,7 +6,7 @@
 ## Current position
 
 - **Phase**: BUILD (OMEGA ∞ v2 Transformation Master Prompt)
-- **Wave**: 1 (Brand «تراز/TARAZ», tokens, fonts, global shell, design-system route)
+- **Wave**: 1 complete (2026-12-06) — Wave 2 (core component families) next
 - **Branch**: `transform/omega-v2` (created from `main`)
 - **Base commit SHA**: `ca409917dda87e8adc691c82c2e464f531ccd97a`
 - **Latest commit SHA on branch**: see `git log transform/omega-v2 -1` (updated per wave)
@@ -26,13 +26,19 @@
 - Wave 0 (this transformation): total discovery, baseline gates green
   (tsc 0 errors, eslint clean, contrast gate 44 pass/0 fail, dev server 200),
   STATE/DISCOVERY/DESIGN_DECISIONS/evidence written.
+- Wave 1: TARAZ palette migrated through the audited token system
+  (tokens.ts + globals.css; contrast gate re-passed 44/0/0 with new values);
+  brand SVG assets + favicon + manifest (D-009 SVG-only); TarazPlate marks in
+  header/footer; `#/design-system` showcase view wired; agent-browser checks
+  green (0 overflow at 1440/375, RTL toggle verified, console clean).
+  See `docs/transformation/evidence/wave-1.md`.
 
 ## In progress
 
-- Wave 1: TARAZ palette migration through the existing audited token system
-  (`src/design/tokens.ts` + `src/app/globals.css` + contrast gate), brand
-  assets (Datum Point symbol + wordmark), favicon/manifest (current gap:
-  none), `#/design-system` internal showcase view.
+- Wave 2: core component families — navigation polish (mega-menu a11y,
+  mobile drawer parity), breadcrumbs/tabs patterns, command palette (⌘K),
+  search + suggestions, filter builder, sorting, location selector.
+  New families consume TARAZ tokens from day one.
 
 ## Blocked
 
@@ -44,12 +50,12 @@
 
 ## Decisions
 
-See `docs/DESIGN_DECISIONS.md` (D-001 … D-006). Highlights:
+See `docs/DESIGN_DECISIONS.md` (D-001 … D-009). Highlights:
 - MCP-only pushing (no git credentials in sandbox; never force-push).
 - Rebrand through the existing AA-audited token system — palette values
   change, the audit contract (44 pairs, 4.5:1 / 3:1) stays the gate.
-- bun.lock and `.zscripts/dev.pid` are never pushed via MCP (regenerated /
-  runtime-local).
+- D-007 border/hairline split · D-008 warning AA step · D-009 SVG-only
+  brand assets (rasters at deploy; PNG not pushable via MCP).
 
 ## Pending approvals
 
@@ -64,9 +70,9 @@ See `docs/DESIGN_DECISIONS.md` (D-001 … D-006). Highlights:
 
 ## Next three actions
 
-1. Wave 1 implementation: TARAZ token values → globals.css + tokens.ts →
-   `bun run check:contrast` must stay 0-fail; brand SVGs; favicon/manifest;
-   `#/design-system` view (noindex).
-2. Wave 1 gate: tsc + eslint + contrast + agent-browser check (RTL, 375/1440).
-3. Commit (small, grouped), push via MCP, update this file, Persian report
-   ≤25 lines; then Wave 2 (component families: navigation, search, filters).
+1. Wave 2 implementation: command palette + search/suggestions primitives;
+   filter builder; mega-menu keyboard/a11y pass; location selector.
+2. Wave 2 gate: tsc + eslint + contrast + agent-browser (keyboard nav,
+   375/1440, no horizontal overflow).
+3. Commit, push via MCP, probe SHAs, update this file, Persian report;
+   then Wave 3 (homepage rebuild, services, explore).

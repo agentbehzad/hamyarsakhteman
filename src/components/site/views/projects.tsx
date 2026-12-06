@@ -9,7 +9,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ProjectCard } from "@/components/site/cards";
 import { useFetch } from "@/components/site/use-fetch";
-import { faDate } from "@/lib/format";
+import { formatJalali } from "@/lib/jalali";
 import Link from "@/lib/router";
 import type { ProjectData } from "@/lib/types";
 
@@ -66,7 +66,7 @@ export function ProjectDetail({ id }: { id: string }) {
         </Link>
         <span>{project.categoryName}</span>
         <span>{project.cityName}</span>
-        <span>{faDate(project.createdAt)}</span>
+        <span>{formatJalali(project.createdAt, "d MMMM yyyy")}</span>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">

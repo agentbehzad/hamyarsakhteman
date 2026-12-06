@@ -7,7 +7,7 @@ import {
 } from "@/components/site/shared";
 import { PostCard } from "@/components/site/cards";
 import { useFetch } from "@/components/site/use-fetch";
-import { faDate } from "@/lib/format";
+import { formatJalali } from "@/lib/jalali";
 import Link from "@/lib/router";
 import type { PostCardData } from "@/lib/types";
 
@@ -142,7 +142,7 @@ export function BlogPost({ slug }: { slug: string }) {
           </span>
           <h1 className="mt-3 text-2xl font-bold leading-relaxed md:text-3xl">{post.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span>انتشار: {faDate(post.publishedAt)}</span>
+            <span>انتشار: {formatJalali(post.publishedAt, "d MMMM yyyy")}</span>
             <span>نویسنده: تیم همیارساختمان</span>
           </div>
         </header>

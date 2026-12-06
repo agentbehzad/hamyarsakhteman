@@ -49,7 +49,7 @@ API handlers: `/api` health, `/api/auth` (OTP, cookie, rate-limited),
 
 ## 3. Schema map (14 Prisma models)
 
-City(6f) · Category(11f, 5-level tree, service\|material, commissionRate) ·
+City(6f) · Category(11f, 5-level tree, service|material, commissionRate) ·
 Profile(8f, roles) · Pro(19f, verification/portfolio/service areas) ·
 Lead(15f, 6-digit tracking, commission) · Review(8f, verified-purchase) ·
 Project(11f, before/after) · Post(13f, markdown+SEO) · MaterialProduct(16f) ·

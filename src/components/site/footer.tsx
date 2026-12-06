@@ -2,13 +2,14 @@
 
 import { useMemo } from "react";
 import {
-  HardHat, Phone, Mail, MapPin, Instagram, Send, MessageCircle,
+  Phone, Mail, MapPin, Instagram, Send, MessageCircle,
   ShieldCheck, Star, HandCoins,
 } from "lucide-react";
 import Link from "@/lib/router";
 import { useBootstrap } from "./bootstrap-context";
 import { buildCategoryIndex, categoryHref, type CategoryIndex } from "@/lib/taxonomy";
 import { toFa } from "@/lib/format";
+import { TarazPlate } from "./shared";
 
 export function Footer() {
   const { data } = useBootstrap();
@@ -34,8 +35,8 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
-                <HardHat className="h-5 w-5" aria-hidden />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary">
+                <TarazPlate className="h-5 w-5" />
               </span>
               <div className="min-w-0">
                 <span className="block text-lg font-extrabold leading-6 text-white">همیارساختمان</span>

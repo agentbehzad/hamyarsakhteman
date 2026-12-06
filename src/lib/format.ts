@@ -1,5 +1,7 @@
 // Persian display helpers: digits in Farsi for display, Latin in inputs.
 
+import { formatJalali, formatJalaliDate, formatJalaliDateTime } from "@/lib/jalali";
+
 const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
 export function toFa(value: string | number): string {
@@ -16,24 +18,12 @@ export function money(n: number): string {
 
 export function faDate(iso: string | Date | null): string {
   if (!iso) return "";
-  const d = typeof iso === "string" ? new Date(iso) : iso;
-  return new Intl.DateTimeFormat("fa-IR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(d);
+  return formatJalaliDate(iso);
 }
 
 export function faDateTime(iso: string | Date | null): string {
   if (!iso) return "";
-  const d = typeof iso === "string" ? new Date(iso) : iso;
-  return new Intl.DateTimeFormat("fa-IR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(d);
+  return formatJalaliDateTime(iso);
 }
 
 /** Mask a mobile: 0912***4567 → ۰۹۱۲***۴۵۶۷ */
@@ -50,6 +40,9 @@ export function initials(name: string | null): string {
   if (!name) return "؟";
   return name.trim().charAt(0);
 }
+
+// `formatJalali` re-exported for convenience so call sites need a single lib path.
+export { formatJalali };
 
 /** Validate Iranian mobile (09xxxxxxxxx). Accepts Persian digits input too. */
 export function faToEnDigits(value: string): string {

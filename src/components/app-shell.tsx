@@ -1,5 +1,6 @@
 "use client";
 
+import { DirectionProvider } from "@radix-ui/react-direction";
 import { useRoute } from "@/lib/router";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { BootstrapProvider } from "@/components/site/bootstrap-context";
@@ -120,13 +121,15 @@ function Router() {
 
 export default function AppShell() {
   return (
-    <AuthProvider>
-      <BootstrapProvider>
-        <div className="flex min-h-screen flex-col">
-          <Router />
-        </div>
-      </BootstrapProvider>
-    </AuthProvider>
+    <DirectionProvider dir="rtl">
+      <AuthProvider>
+        <BootstrapProvider>
+          <div className="flex min-h-screen flex-col">
+            <Router />
+          </div>
+        </BootstrapProvider>
+      </AuthProvider>
+    </DirectionProvider>
   );
 }
 

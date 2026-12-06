@@ -155,7 +155,7 @@ export default function DesignSystemView() {
           </div>
         </Section>
 
-        {/* ── Palette ─────────────────────────────────────────────── */}
+        {/* ── Palette ─────────────────────────────────────────────────── */}
         <Section
           id="palette"
           title="پالت"

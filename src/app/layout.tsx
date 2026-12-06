@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/vazirmatn";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { BRAND } from "@/design/tokens";
@@ -56,16 +57,9 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body className="antialiased bg-background text-foreground min-h-screen">
-        {/* Phase 4 H3 fix: preloads previously pointed at Vazirmatn-Regular/Bold.woff2,
-            which do not exist in the repo (404 on every load). The @font-face in
-            globals.css serves the variable font — preload exactly that file. */}
-        <link
-          rel="preload"
-          href="/fonts/Vazirmatn-Variable.ttf"
-          as="font"
-          type="font/ttf"
-          crossOrigin="anonymous"
-        />
+        {/* OMEGA 9 perf: TTF preload removed — fonts now load via
+            @fontsource-variable/vazirmatn per-script woff2 subsets
+            (unicode-range split + font-display: swap, hashed static assets). */}
         {children}
         <Toaster position="top-center" richColors dir="rtl" />
       </body>

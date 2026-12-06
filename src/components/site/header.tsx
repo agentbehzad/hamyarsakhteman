@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useSyncExternalStore } from "react";
-import { HardHat, Menu, Phone, LayoutDashboard, LogOut, Shield, ChevronDown, ShoppingCart } from "lucide-react";
+import { Menu, Phone, LayoutDashboard, LogOut, Shield, ChevronDown, ShoppingCart } from "lucide-react";
 import Link, { useRoute } from "@/lib/router";
 import { useAuth } from "@/lib/auth-context";
 import { useCart, cartCount } from "@/lib/cart-store";
@@ -15,7 +15,7 @@ import {
   type CategoryIndex,
 } from "@/lib/taxonomy";
 import { toFa } from "@/lib/format";
-import { CategoryIcon } from "./shared";
+import { CategoryIcon, TarazPlate } from "./shared";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import {
@@ -192,8 +192,8 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
         {/* Logo */}
         <Link href="/" className="group flex shrink-0 items-center gap-2" ariaLabel="همیارساختمان — صفحه اصلی">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-transform group-hover:scale-105">
-            <HardHat className="h-5 w-5" aria-hidden />
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary transition-transform group-hover:scale-105">
+            <TarazPlate className="h-5 w-5" />
           </span>
           <span className="flex flex-col leading-tight">
             <span className="font-bold text-foreground">همیارساختمان</span>
@@ -328,8 +328,8 @@ export function Header() {
             <SheetContent side="right" className="w-72 overflow-y-auto">
               <div>
                 <SheetTitle className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                    <HardHat className="h-4 w-4" aria-hidden />
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+                    <TarazPlate className="h-4 w-4" />
                   </span>
                   همیارساختمان
                 </SheetTitle>

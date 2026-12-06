@@ -48,6 +48,9 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-error: var(--destructive);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-hairline: var(--hairline);
   --color-mat-primary: var(--mat-primary);
   --color-mat-strong: var(--mat-strong);
   --color-mat-accent: var(--mat-accent);
@@ -62,108 +65,106 @@
   --ease-brand: cubic-bezier(0.22, 1, 0.36, 1); /* motion token — src/design/tokens.ts MOTION.easing.outQuint */
 }
 
-/* Brand surface anchors — theme-independent statics (identical in light & dark,
-   matching pre-migration rendered output). Single source of truth:
-   src/design/tokens.ts BRAND. Closes Phase 4 M2: components must not
-   hardcode brand hex — consume via bg-brand-deep / bg-materials-header /
-   from-hero-from / via-hero-via / to-hero-to utilities. */
+/* Brand surface anchors — theme-independent statics (identical in light & dark).
+   Single source of truth: src/design/tokens.ts BRAND (TARAZ, Wave 1).
+   Components must not hardcode brand hex — consume via bg-brand-deep /
+   bg-materials-header / from-hero-from / via-hero-via / to-hero-to. */
 @theme {
-  --color-brand-deep: #0f2830;
-  --color-materials-header: #12333f;
-  --color-hero-from: #0c2f3b;
-  --color-hero-via: #134450;
-  --color-hero-to: #1e5f74;
+  --color-brand-deep: #0b2f35;
+  --color-materials-header: #0b3a41;
+  --color-hero-from: #08272d;
+  --color-hero-via: #0b3a41;
+  --color-hero-to: #0e4a52;
 }
 
 :root {
   --radius: 0.75rem; /* 12px card radius */
-  --background: #f7f9fa;
-  --foreground: #1a2b32;
+  /* TARAZ light — seed palette (master prompt §6); derivations documented in
+     src/design/tokens.ts header (warning AA step, border/hairline split). */
+  --background: #f6f4f0;
+  --foreground: #101a24;
   --card: #ffffff;
-  --card-foreground: #1a2b32;
+  --card-foreground: #101a24;
   --popover: #ffffff;
-  --popover-foreground: #1a2b32;
-  --primary: #1e5f74; /* سبز-آبی ساختمانی */
+  --popover-foreground: #101a24;
+  --primary: #0e4a52; /* Taraz Teal */
   --primary-foreground: #ffffff;
-  --secondary: #e8f0f2;
-  --secondary-foreground: #163f4d;
-  --muted: #eef2f4;
-  --muted-foreground: #5b6b73;
-  --accent: #f59e0b; /* amber */
-  --accent-foreground: #422f07;
-  --destructive: #dc2626;
+  --secondary: #e8e3da;
+  --secondary-foreground: #0e4a52;
+  --muted: #efebe3;
+  --muted-foreground: #5b6670;
+  --accent: #f2a413; /* Datum Amber — signal color, Ink text on top */
+  --accent-foreground: #101a24;
+  --destructive: #b3261e;
   --destructive-foreground: #ffffff;
-  /* Phase 3 AA fixes (gate: bun run check:contrast):
-     success #16a34a → #15803d  (white text 3.30 → 5.01)
-     warning #d97706 → #b45309  (white text 3.18 → 5.02) */
-  --success: #15803d;
+  --success: #1f7a4d;
   --success-foreground: #ffffff;
-  --warning: #b45309;
+  --warning: #a55f00; /* seed #b36b00 darkened one step for AA 4.5 (white 4.91) */
   --warning-foreground: #ffffff;
-  /* Phase 8 AA closure (WCAG 1.4.11 non-text ≥3.0 — gate: bun run check:contrast):
-     border #dde6ea → #7c929d (vs bg 1.20 → 3.08) · input #cfdde3 → #708b96 (vs card 1.39 → 3.61)
-     mat-border #fed7aa → #a5713c (vs mat-surface 1.27 → 3.93) */
-  --border: #7c929d;
-  --input: #708b96;
-  --ring: #1e5f74;
-  /* scrollbar tokens (Phase 3 — value-neutral extraction) */
-  --scrollbar-thumb: #b9c9d1;
-  --scrollbar-thumb-hover: #8fa7b2;
-  --scrollbar-slim: #b9cbd3;
+  --info: #1f5fa8;
+  --info-foreground: #ffffff;
+  --hairline: #e4e0d8; /* seed border value — decorative paper hairline, not a UI boundary */
+  --border: #7a7568; /* UI-boundary token — non-text ≥3.0 (WCAG 1.4.11) */
+  --input: #6e695e;
+  --ring: #0e4a52;
+  /* scrollbar tokens (value-neutral) */
+  --scrollbar-thumb: #c9c2b4;
+  --scrollbar-thumb-hover: #8a8578;
+  --scrollbar-slim: #c9c2b4;
 
   /* Extended brand palette — «بازار مصالح» identity (warm clay / copper,
-     distinct from the teal services identity but from the same family) */
-  --mat-primary: #9a3412; /* burnt clay */
+     sub-brand carried over from OMEGA 9; revisit at Wave 6 rebuild) */
+  --mat-primary: #9a3412;
   --mat-strong: #c2410c;
   --mat-accent: #ea580c;
   --mat-ink: #7c2d12;
-  --mat-surface: #fff7ed; /* warm sand */
+  --mat-surface: #fff7ed;
   --mat-border: #a5713c;
   --mat-muted: #ffedd5;
-  --chart-1: #1e5f74;
-  --chart-2: #f59e0b;
-  --chart-3: #16a34a;
-  --chart-4: #7c3aed;
-  --chart-5: #0891b2;
+  --chart-1: #0e4a52;
+  --chart-2: #f2a413;
+  --chart-3: #1f7a4d;
+  --chart-4: #1f5fa8;
+  --chart-5: #a5713c;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1a2b32;
-  --sidebar-primary: #1e5f74;
+  --sidebar-foreground: #101a24;
+  --sidebar-primary: #0e4a52;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8f0f2;
-  --sidebar-accent-foreground: #163f4d;
-  --sidebar-border: #7c929d;
-  --sidebar-ring: #1e5f74;
+  --sidebar-accent: #e8e3da;
+  --sidebar-accent-foreground: #0e4a52;
+  --sidebar-border: #7a7568;
+  --sidebar-ring: #0e4a52;
 }
 
 .dark {
-  --background: #0f1a1f;
-  --foreground: #e8f0f2;
-  --card: #16242b;
-  --card-foreground: #e8f0f2;
-  --popover: #16242b;
-  --popover-foreground: #e8f0f2;
-  --primary: #4d9ab3; /* Phase 3 AA fix (was #3f8ba3): teal-on-dark-card 4.11 → 4.98 */
-  --primary-foreground: #081418;
-  --secondary: #1d313a;
-  --secondary-foreground: #cfe0e6;
-  --muted: #1d313a;
-  --muted-foreground: #93a7b0;
-  --accent: #f59e0b;
-  --accent-foreground: #201403;
-  /* Phase 3 AA fix (was #ef4444): white text 3.76 → 4.83 */
-  --destructive: #dc2626;
+  --background: #0c1319;
+  --foreground: #e9e6df;
+  --card: #151c23;
+  --card-foreground: #e9e6df;
+  --popover: #151c23;
+  --popover-foreground: #e9e6df;
+  --primary: #6fb0b8; /* lightened Taraz Teal for dark surfaces (7.02 vs card) */
+  --primary-foreground: #0b1218;
+  --secondary: #1b242c;
+  --secondary-foreground: #e2e1db;
+  --muted: #1b242c;
+  --muted-foreground: #a8a296;
+  --accent: #f2a413; /* Datum Amber constant across modes — Ink text on top */
+  --accent-foreground: #101a24;
+  --destructive: #c6352c; /* lightened danger for dark surfaces (white 5.32) */
   --destructive-foreground: #ffffff;
-  --success: #22c55e;
+  --success: #3fa96f;
   --success-foreground: #052e12;
-  --warning: #f59e0b;
-  --warning-foreground: #201403;
-  /* Phase 8 AA closure (dark): border #24353e → #5e7079 (vs card 1.25 → 3.08)
-     input #2c3f4a → #62737c (vs card 1.45 → 3.23) · mat-border #4a3324 → #a3764f (vs mat-surface 1.35 → 3.98) */
-  --border: #5e7079;
-  --input: #62737c;
-  --ring: #4d9ab3;
+  --warning: #f2a413;
+  --warning-foreground: #101a24;
+  --info: #6b9bd2;
+  --info-foreground: #0b1218;
+  --hairline: #262b31;
+  --border: #77746a;
+  --input: #837f73;
+  --ring: #6fb0b8;
 
-  /* Materials identity — dark variants */
+  /* Materials identity — dark variants (unchanged sub-brand) */
   --mat-primary: #e07b48;
   --mat-strong: #ea8a55;
   --mat-accent: #f09a6a;
@@ -171,14 +172,17 @@
   --mat-surface: #2b2018;
   --mat-border: #a3764f;
   --mat-muted: #362417;
-  --sidebar: #16242b;
-  --sidebar-foreground: #e8f0f2;
-  --sidebar-primary: #4d9ab3;
-  --sidebar-primary-foreground: #081418;
-  --sidebar-accent: #1d313a;
-  --sidebar-accent-foreground: #cfe0e6;
-  --sidebar-border: #5e7079;
-  --sidebar-ring: #4d9ab3;
+  --sidebar: #151c23;
+  --sidebar-foreground: #e9e6df;
+  --sidebar-primary: #6fb0b8;
+  --sidebar-primary-foreground: #0b1218;
+  --sidebar-accent: #1b242c;
+  --sidebar-accent-foreground: #e2e1db;
+  --sidebar-border: #77746a;
+  --sidebar-ring: #6fb0b8;
+  --scrollbar-thumb: #3e434a;
+  --scrollbar-thumb-hover: #6b685e;
+  --scrollbar-slim: #3e434a;
 }
 
 @layer base {
@@ -286,21 +290,21 @@
    Professional design utilities — Hamyar Sakhteman redesign
    ============================================================ */
 
-/* Layered soft shadows (replaces flat single shadows) */
+/* Layered soft shadows — TARAZ ink/teal tints (mirrors ELEVATION in tokens.ts) */
 .shadow-soft {
   box-shadow:
-    0 1px 2px rgba(18, 51, 63, 0.04),
-    0 4px 16px -2px rgba(18, 51, 63, 0.08);
+    0 1px 2px rgba(16, 26, 36, 0.04),
+    0 4px 16px -2px rgba(16, 26, 36, 0.08);
 }
 .shadow-soft-lg {
   box-shadow:
-    0 2px 4px rgba(18, 51, 63, 0.05),
-    0 16px 40px -12px rgba(18, 51, 63, 0.18);
+    0 2px 4px rgba(16, 26, 36, 0.05),
+    0 16px 40px -12px rgba(16, 26, 36, 0.18);
 }
 .shadow-cta {
   box-shadow:
-    0 1px 2px rgba(30, 95, 116, 0.24),
-    0 8px 20px -6px rgba(30, 95, 116, 0.35);
+    0 1px 2px rgba(14, 74, 82, 0.24),
+    0 8px 20px -6px rgba(14, 74, 82, 0.35);
 }
 
 /* Card lift interaction */
@@ -320,6 +324,36 @@
     linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   background-size: 44px 44px;
+}
+
+/* TARAZ Datum Grid — paper-tone hairline grid for feature surfaces (Wave 1).
+   The grid is structure, not decoration: 24px cells, single hairline weight. */
+.bg-datum-grid {
+  background-image:
+    linear-gradient(var(--hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.bg-datum-grid-dark {
+  background-image:
+    linear-gradient(rgba(228, 224, 216, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(228, 224, 216, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* TARAZ Datum Point — the single amber signal mark. Used sparingly:
+   one active/landmark item per surface, never as body decoration. */
+.datum-point {
+  position: relative;
+}
+.datum-point::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+  margin-inline-end: 0.5rem;
 }
 
 /* «بازار مصالح» section identity — warm clay gradient + brick bond pattern */

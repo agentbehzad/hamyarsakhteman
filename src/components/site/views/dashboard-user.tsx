@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import type { LeadData } from "@/lib/types";
 
@@ -79,19 +79,22 @@ function ReviewDialog({ proId, proTitle, leadId }: { proId?: string; proTitle: s
       <DialogContent>
         <DialogHeader>
           <DialogTitle>ثبت نظر برای {proTitle}</DialogTitle>
+          <DialogDescription className="sr-only">
+            امتیاز و نظر خود را برای این سفارش ثبت کنید؛ نظر پس از تأیید ادمین منتشر می‌شود.
+          </DialogDescription>
         </DialogHeader>
         <label className="mb-1.5 block text-sm font-medium">امتیاز شما</label>
         <div className="flex items-center justify-center gap-1 py-3" dir="ltr">
           {[1, 2, 3, 4, 5].map((s) => (
-            <button
+            <Button
               key={s}
               type="button"
               onClick={() => setRating(s)}
               aria-label={`${s} ستاره`}
-              className="p-1"
+              className="h-auto w-auto min-w-0 p-1 has-[>svg]:p-1 hover:bg-transparent dark:hover:bg-transparent"
             >
-              <Star className={`h-8 w-8 transition-colors ${s <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`} />
-            </button>
+              <Star className={`size-8 transition-colors ${s <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`} />
+            </Button>
           ))}
         </div>
         <label htmlFor="rv-comment" className="mb-1.5 block text-sm font-medium">
@@ -150,7 +153,7 @@ export default function UserDashboard({ sub }: { sub: string }) {
           <Link
             key={t.key}
             href={t.href}
-            className={`flex shrink-0 items-center gap-1.5 rounded-t-lg px-4 py-2.5 text-sm font-medium transition-colors ${
+            className={`flex shrink-0 items-center gap-1.5 rounded-t-lg px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${
               tab === t.key ? "border-b-2 border-primary bg-secondary/60 text-primary" : "text-muted-foreground hover:text-foreground"
             }`}
           >

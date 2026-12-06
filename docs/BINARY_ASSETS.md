@@ -29,7 +29,7 @@
 | `public/materials/sand.png` | swatch مصالح | placeholder | آپلود دستی |
 | `public/materials/paint.png` | swatch مصالح | placeholder | آپلود دستی |
 
-> `public/logo.svg` (۱۰۶۵ بایت، متنی) از قبل در مخزن هست و جزو این فهرست نیست.
+> `public/logo.svg` (لوگوی placeholder قدیمی sandbox) در OMEGA ∞ v2 Wave 1 حذف شد؛ جایگزین: نشان TARAZ در `public/brand/*.svg` (کپی بایت‌همسانِ `design-system/assets/brand/`).
 > مسیرهای `/materials/*.png` توسط دادهٔ seed (`scripts/seed.ts`، فیلد `image`) ارجاع می‌شوند — بدون این فایل‌ها، کلون تازه کارت‌های محصول را بدون تصویر نشان می‌دهد.
 
 ## ۳) فونت — دریافت از منبع رسمی (OFL 1.1)

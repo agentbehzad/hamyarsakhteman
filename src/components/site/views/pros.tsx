@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { Search, SlidersHorizontal, SearchX } from "lucide-react";
 import { Breadcrumbs, JsonLd, breadcrumbJsonLd, Spinner, EmptyState } from "@/components/site/shared";
 import { ProCard } from "@/components/site/cards";
@@ -49,6 +49,30 @@ export default function ProsList() {
   }, [q]);
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+
+  // Memoized card rows: while `data` is unchanged the grid JSX keeps its
+  // reference, so typing in the search box or toggling filters does not
+  // re-render the 12 ProCards below. No TanStack virtualization: the API is
+  // server-paginated at pageSize=12 (≤24), so virtualization adds nothing.
+  // ProCard lives in cards.tsx (outside this view's file domain), so each
+  // card is wrapped here with content-visibility:auto — below-fold cards
+  // skip style/layout/paint until scrolled near. The wrapper becomes the
+  // grid item; ProCard's own `h-full` fills it, so visuals are unchanged.
+  // `contain-intrinsic-size:auto H` remembers the real height after first
+  // paint, preventing scrollbar shift.
+  const resultsGrid = useMemo(
+    () =>
+      data && data.items.length > 0 ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {data.items.map((p) => (
+            <div key={p.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_320px]">
+              <ProCard pro={p} />
+            </div>
+          ))}
+        </div>
+      ) : null,
+    [data],
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -140,13 +164,9 @@ export default function ProsList() {
         </p>
         {loading || bootLoading ? (
           <Spinner />
-        ) : data && data.items.length > 0 ? (
+        ) : resultsGrid ? (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {data.items.map((p) => (
-                <ProCard key={p.id} pro={p} />
-              ))}
-            </div>
+            {resultsGrid}
             {totalPages > 1 && (
               <nav className="mt-8 flex items-center justify-center gap-2" aria-label="صفحه‌بندی">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>

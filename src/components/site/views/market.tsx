@@ -14,7 +14,7 @@
  *     brick-bond pattern — distinct from the teal services identity.
  * ------------------------------------------------------------------------- */
 
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import {
   Package, PackageCheck, Search, ShoppingCart, Store, MapPin, ChevronLeft,
   BadgeCheck, Minus, Plus, Layers, ArrowRight, Ban, Info,
@@ -126,9 +126,14 @@ function AddToCartButton({ product, qty = 0, full = false }: { product: MarketPr
   );
 }
 
-export function ProductCard({ product }: { product: MarketProduct }) {
+// memo: the `product` prop is referentially stable between fetches, so parent
+// re-renders (router context churn, cart toasts, qty-stepper state) skip the
+// whole card subtree. content-visibility:auto makes below-fold cards skip
+// style/layout/paint until scrolled near; `contain-intrinsic-size:auto H`
+// remembers the real height after first paint, so there is no scrollbar shift.
+export const ProductCard = memo(function ProductCard({ product }: { product: MarketProduct }) {
   return (
-    <article className="card-lift flex flex-col overflow-hidden rounded-2xl border border-mat-border bg-card shadow-soft">
+    <article className="card-lift [content-visibility:auto] [contain-intrinsic-size:auto_400px] flex flex-col overflow-hidden rounded-2xl border border-mat-border bg-card shadow-soft">
       <Link href={`/market/product/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden" ariaLabel={`مشاهده ${product.title}`}>
         <ProductImage image={product.image} title={product.title} className="transition-transform duration-500 hover:scale-105" />
         <span className="absolute top-2 start-2 rounded-full bg-mat-surface/95 px-2.5 py-1 text-[11px] font-extrabold text-mat-ink shadow-soft">
@@ -160,7 +165,7 @@ export function ProductCard({ product }: { product: MarketProduct }) {
       </div>
     </article>
   );
-}
+});
 
 // ---------------------------------------------------------------- marketplace listing
 const SORTS = [
@@ -181,13 +186,18 @@ export function MarketView() {
   const city = route.query.get("city") || "";
   const sort = route.query.get("sort") || "newest";
 
-  const setParam = (key: string, value: string) => {
-    const sp = new URLSearchParams(route.query.toString());
-    if (value) sp.set(key, value);
-    else sp.delete(key);
-    setPage(1);
-    navigate(`/market?${sp.toString()}`, { replace: false });
-  };
+  // route.query comes from a cached snapshot (referentially stable until the
+  // hash changes), so this handler stays stable across filter keystrokes.
+  const setParam = useCallback(
+    (key: string, value: string) => {
+      const sp = new URLSearchParams(route.query.toString());
+      if (value) sp.set(key, value);
+      else sp.delete(key);
+      setPage(1);
+      navigate(`/market?${sp.toString()}`, { replace: false });
+    },
+    [route.query],
+  );
 
   const url = `/api/products?category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}&sort=${encodeURIComponent(sort)}&q=${encodeURIComponent(q)}&page=${page}&pageSize=12`;
   const { data, loading } = useFetch<{
@@ -204,6 +214,24 @@ export function MarketView() {
   }, [categories]);
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+
+  // Memoized card rows: while `data` is unchanged the grid JSX keeps its
+  // reference, so unrelated re-renders (router churn, cart store updates,
+  // search keystrokes) bail out of re-rendering the 12 ProductCards.
+  // No TanStack virtualization here: the API is server-paginated at
+  // pageSize=12 (≤24), so all cards must stay in the DOM anyway and a
+  // virtualizer would only add complexity (grid columns + RTL offset math).
+  const productGrid = useMemo(
+    () =>
+      data && data.items.length > 0 ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {data.items.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      ) : null,
+    [data],
+  );
 
   return (
     <div>
@@ -288,13 +316,9 @@ export function MarketView() {
 
         {loading ? (
           <Spinner />
-        ) : data && data.items.length > 0 ? (
+        ) : productGrid ? (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {data.items.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
+            {productGrid}
             {totalPages > 1 && (
               <nav className="mt-6 flex items-center justify-center gap-3" aria-label="صفحه‌بندی محصولات">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>قبلی</Button>
@@ -341,6 +365,20 @@ export function MarketProductView({ slug }: { slug: string }) {
   const [qtyState, setQtyState] = useState<{ id: string; qty: number }>({ id: "", qty: 0 });
   const { data, loading, error } = useFetch<{ product: ProductDetail; related: MarketProduct[] }>(
     `/api/products/${encodeURIComponent(slug)}`,
+  );
+
+  // Related-products rows are memoized on the fetched payload: qty-stepper
+  // clicks and local state churn no longer re-create/re-render related cards.
+  const relatedGrid = useMemo(
+    () =>
+      data && data.related.length > 0 ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {data.related.map((r) => (
+            <ProductCard key={r.id} product={r} />
+          ))}
+        </div>
+      ) : null,
+    [data],
   );
 
   const product = data?.product;
@@ -530,17 +568,13 @@ export function MarketProductView({ slug }: { slug: string }) {
       </section>
 
       {/* related products */}
-      {data && data.related.length > 0 && (
+      {relatedGrid && (
         <section className="mt-8" aria-label="محصولات مرتبط">
           <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-foreground">
             <Layers className="h-4 w-4 text-mat-primary" aria-hidden />
             محصولات مرتبط
           </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {data.related.map((r) => (
-              <ProductCard key={r.id} product={r} />
-            ))}
-          </div>
+          {relatedGrid}
         </section>
       )}
     </div>

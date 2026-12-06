@@ -9,7 +9,9 @@
 - **Wave**: 1 complete (2026-12-06) — Wave 2 (core component families) next
 - **Branch**: `transform/omega-v2` (created from `main`)
 - **Base commit SHA**: `ca409917dda87e8adc691c82c2e464f531ccd97a`
-- **Latest commit SHA on branch**: see `git log transform/omega-v2 -1` (updated per wave)
+- **Remote head after Wave 1**: `824664c79f27ac129c64575f66507865188146cd`
+  (2026-12-06) — 17/17 Wave 0+1 files blob-converged with local HEAD
+  `28d3ba8` (see `evidence/wave-1.md` convergence table).
 - **Repo**: `agentbehzad/hamyarsakhteman` (private)
 - **Local mirror**: `/home/z/my-project`, branch `main`, byte-converged with remote
   (verified 2026-12-06 via blob-SHA probes: `docs/` 11/11, `src/lib/` 18/18,

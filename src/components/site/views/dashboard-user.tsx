@@ -13,7 +13,8 @@ import UserDashboardOverview, {
   UserDashboardSkeleton,
 } from "@/components/site/dashboard/user-analytics";
 import { Spinner, EmptyState, VerifiedBadge } from "@/components/site/shared";
-import { faDateTime, toFa, maskPhone } from "@/lib/format";
+import { toFa, maskPhone } from "@/lib/format";
+import { formatJalali } from "@/lib/jalali";
 import { STATUS_LABELS, STATUS_COLORS } from "@/lib/constants";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -198,7 +199,7 @@ export default function UserDashboard({ sub }: { sub: string }) {
                   </div>
                 </div>
                 <p className="mt-2 text-sm leading-7">{r.comment}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{faDateTime(r.createdAt)}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{formatJalali(r.createdAt, "d MMMM yyyy 'ساعت' HH:mm")}</p>
               </div>
             ))
           )}
@@ -234,7 +235,7 @@ function LeadCard({ lead, onChanged }: { lead: LeadData; onChanged: () => void }
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span>{lead.proCategoryName} · {lead.proCityName}</span>
             {lead.budgetRange && <span>بودجه: {lead.budgetRange}</span>}
-            <span>{faDateTime(lead.createdAt)}</span>
+            <span>{formatJalali(lead.createdAt, "d MMMM yyyy 'ساعت' HH:mm")}</span>
             {lead.proPhone && (
               <span className="inline-flex items-center gap-1 font-medium text-primary" dir="ltr">
                 <Phone className="h-3.5 w-3.5" aria-hidden />

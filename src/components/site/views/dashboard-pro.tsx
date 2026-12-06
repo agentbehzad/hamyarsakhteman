@@ -11,7 +11,8 @@ import ProDashboardOverview, {
   ProDashboardSkeleton, type ProPanel, type ProLead,
 } from "@/components/site/dashboard/construction-dashboard";
 import { EmptyState, VerifiedBadge } from "@/components/site/shared";
-import { faDateTime, toFa, faDate, money } from "@/lib/format";
+import { toFa, money } from "@/lib/format";
+import { formatJalali } from "@/lib/jalali";
 import { STATUS_LABELS, STATUS_COLORS } from "@/lib/constants";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -114,7 +115,7 @@ export default function ProDashboard({ sub }: { sub: string }) {
                   </div>
                 </div>
                 <p className="mt-2 text-sm leading-7">{r.comment}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{faDateTime(r.createdAt)}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{formatJalali(r.createdAt, "d MMMM yyyy 'ساعت' HH:mm")}</p>
               </div>
             ))
           )}
@@ -171,7 +172,7 @@ function ProLeads({ leads, onChanged }: { leads: ProLead[]; onChanged: () => voi
               </span>
               {l.commissionPaid && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">کمیسیون تسویه شد</span>}
             </div>
-            <span className="text-xs text-muted-foreground">{faDateTime(l.createdAt)}</span>
+            <span className="text-xs text-muted-foreground">{formatJalali(l.createdAt, "d MMMM yyyy 'ساعت' HH:mm")}</span>
           </div>
           <p className="mt-2 text-sm leading-7">{l.description}</p>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -322,7 +323,7 @@ function Portfolio({ data, onChanged }: { data: ProPanel; onChanged: () => void 
                 </div>
               </div>
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
-              <p className="mt-2 text-xs text-muted-foreground">{faDate(p.createdAt)}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{formatJalali(p.createdAt, "d MMMM yyyy")}</p>
             </div>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/session";
 
 export type AuthProfile = {
   id: string;
@@ -9,14 +10,30 @@ export type AuthProfile = {
   phone: string | null;
 };
 
-/** Extract Bearer token → Session → Profile, or null. */
+/**
+ * Resolve the authenticated Profile from the request.
+ *
+ * C2 fix: the session token now travels in an HttpOnly cookie (iron-session,
+ * see src/lib/session.ts) — that is the primary source. The `Authorization:
+ * Bearer` header is kept ONLY as a legacy fallback so existing clients/curl
+ * scripts keep working during the transition.
+ */
 export async function getAuthUser(req: NextRequest): Promise<AuthProfile | null> {
-  const header = req.headers.get("authorization") || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
+  let token: string | null = null;
+  try {
+    const cookieSession = await getSession();
+    token = cookieSession.token ?? null;
+  } catch {
+    // No cookie store in this context → fall through to the Bearer header.
+  }
+  if (!token) {
+    const header = req.headers.get("authorization") || "";
+    token = header.startsWith("Bearer ") ? header.slice(7) : null;
+  }
   if (!token) return null;
-  const session = await db.session.findUnique({ where: { id: token } });
-  if (!session || session.expiresAt < new Date()) return null;
-  const profile = await db.profile.findUnique({ where: { id: session.userId } });
+  const sessionRow = await db.session.findUnique({ where: { id: token } });
+  if (!sessionRow || sessionRow.expiresAt < new Date()) return null;
+  const profile = await db.profile.findUnique({ where: { id: sessionRow.userId } });
   if (!profile) return null;
   return {
     id: profile.id,

@@ -1,26 +1,21 @@
 "use client";
 
-const TOKEN_KEY = "hs_token";
-
-export function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(TOKEN_KEY);
-}
-
-export function setToken(token: string | null) {
-  if (typeof window === "undefined") return;
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
-}
-
+/**
+ * Central fetch helper.
+ *
+ * C2 fix: the session token lives ONLY in an HttpOnly cookie (hs_session).
+ * There is no Authorization header and no localStorage token anymore —
+ * `credentials: "include"` is explicit (same-origin fetch would send cookies
+ * by default, but being explicit documents the contract and keeps the helper
+ * correct if it is ever pointed at another origin).
+ */
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
-  const token = getToken();
-  if (token) headers["Authorization"] = `Bearer ${token}`;
   const res = await fetch(path, {
     ...options,
+    credentials: "include",
     headers: { ...headers, ...(options?.headers as Record<string, string>) },
   });
   const data = await res.json().catch(() => ({}));

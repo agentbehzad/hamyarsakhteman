@@ -23,6 +23,7 @@ import { CartView } from "./site/views/cart";
 import UserDashboard from "./site/views/dashboard-user";
 import ProDashboard from "./site/views/dashboard-pro";
 import AdminPanel from "./site/views/admin";
+import DesignSystemView from "./site/views/design-system";
 import { HardHat } from "lucide-react";
 
 function NotFoundView() {
@@ -101,6 +102,9 @@ function Router() {
     view = <RegisterProView />;
   } else if (seg[0] === "login") {
     view = <LoginView />;
+  } else if (seg[0] === "design-system") {
+    // Internal showcase (D-006) — noindex: not in sitemap/robots, hash-route only.
+    view = <DesignSystemView />;
   } else if (seg[0] === "dashboard") {
     if (seg[1] === "pro") view = <ProDashboard sub={seg[2] ?? ""} />;
     else view = <UserDashboard sub={seg[1] ?? ""} />;

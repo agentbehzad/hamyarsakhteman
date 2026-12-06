@@ -18,6 +18,7 @@ import {
   Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
+import { COLORS } from "@/design/tokens";
 
 // ---------------------------------------------------------------- icon map
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -363,4 +364,49 @@ export function breadcrumbJsonLd(items: Crumb[]) {
       ...(c.href ? { item: `https://hamyarsakhteman.ir${c.href}` } : {}),
     })),
   };
+}
+
+// ---------------------------------------------------------------- TARAZ brand marks (Wave 1)
+/** TARAZ Datum Point mark — inline SVG (zero network fetch, no layout shift).
+ *  Full color on light surfaces; `inverse` for dark surfaces. Values come
+ *  from the token single source — no hardcoded hex (tokens contract rule 3).
+ *  The Datum Amber point is the single signal mark and stays constant. */
+export function TarazMark({
+  size = 36,
+  inverse = false,
+  className,
+}: {
+  size?: number;
+  inverse?: boolean;
+  className?: string;
+}) {
+  const frame = inverse ? COLORS.light.background : COLORS.light.primary;
+  const grid = inverse ? COLORS.light.background : COLORS.light.foreground;
+  const gridOpacity = inverse ? 0.25 : 0.14;
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      role="img"
+      aria-label="نشان تراز"
+      className={className}
+    >
+      <rect x="5" y="5" width="54" height="54" rx="14" fill="none" stroke={frame} strokeWidth="3.5" />
+      <line x1="32" y1="5" x2="32" y2="59" stroke={grid} strokeOpacity={gridOpacity} strokeWidth="1.5" />
+      <line x1="5" y1="32" x2="59" y2="32" stroke={grid} strokeOpacity={gridOpacity} strokeWidth="1.5" />
+      <rect x="23" y="23" width="18" height="18" rx="5" fill={COLORS.light.accent} />
+    </svg>
+  );
+}
+
+/** Compact brand glyph — Datum Amber point on the Taraz Teal plate.
+ *  Header/footer logo slot; reads down to 16px. Logotype usage —
+ *  exempt from non-text contrast; amber constant across variants. */
+export function TarazPlate({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="3" fill={COLORS.light.accent} />
+    </svg>
+  );
 }

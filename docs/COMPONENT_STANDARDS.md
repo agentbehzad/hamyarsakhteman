@@ -13,7 +13,7 @@
 | استثناهای مجاز | الگوی خودِ shadcn برای کنترل‌های خاص: Slider (hover/focus ring-4 روی thumb)، InputOTP (فقط `data-[active=true]` — چون input واقعی نامرئی است) |
 | رنگ‌ها | فقط توکن‌های سمنتیک (`bg-primary`, `text-muted-foreground`, …)؛ hex هاردکد ممنوع (استثنای واحد: selectorهای داخلی recharts در chart.tsx) |
 | data-slot | همهٔ اجزای primitive باید `data-slot` داشته باشند (سازگار با devtools و تست) |
-| RTL | در فاز ۵ دست‌نخورده — مهاجرت physical→logical properties (`right-*`→`end-*`) محدودهٔ اعلام‌شدهٔ فاز ۸ است |
+| RTL | logical properties الزامی است (`start/end`، `ms/me`، `ps/pe`، `border-s/e`، `rounded-s/e`، `text-start/end`) — مهاجرت در فاز ۸ انجام شد (سجل §۸)؛ استثناهای فیزیکی ثبت‌شده در §۸ باقی‌اند |
 
 ## ۲. برچسب‌های صفحه‌خوان — فارسی
 
@@ -127,3 +127,42 @@
 - [x] موبایل ۳۷۵: بدون سرریز افقی؛ KPIها دو ستونه
 - [x] صفر خطای کنسول · footer در overflow طبیعی پایین می‌رود (gap=0)
 - [x] منطق کسب‌وکار و authz دست‌نخورده: endpointها/payloadها/audit log همان قبلی
+
+## ۸. سجل مهاجرت فاز ۸ — موشن/RTL/a11y
+
+هدف: مهاجرت physical→logical properties برای درستی RTL، هم‌ترازی موشن با مشخصات اعلام‌شده و بستن backlog کنتراست non-text (WCAG 1.4.11 ≥3.0).
+
+### مهاجرت RTL (حفظ موقعیت در RTL: start≡راست، end≡چپ)
+
+| دسته | تبدیل | محدوده |
+|---|---|---|
+| متن | `text-left/right` → `text-start/end` | dialog، alert-dialog، drawer، table، accordion، sidebar، services |
+| فاصله | `ml-/mr-` → `ms-/me-` · `pl-/pr-` → `ps-/pe-` | dropdown/context/menubar (`ps-8` تورفتگی نشانگر، `pe-2` میان‌بر، `me-auto` شورتکات/شِورون)، select (`ps-8 pe-2`)، sidebar (`pe-8`، `ms-0/2` inset)، navigation-menu (`ms-1`) |
+| جایگاه معنایی | `left-/right-` → `start-/end-` | دکمهٔ بستن dialog/sheet (`end-4`)، نشانگر آیتم منوها (`start-2`)، action/badge سایدبار (`end-1/3`)، group-action (`end-3`)، chipهای قبل/بعد کارت‌ها و پروژه‌ها، روبان «ویژه» (`start-3`)، viewport محتوای ناوبری (`start-0`) |
+| حاشیه/گوشه | `border-l/r` → `border-s/e` · `rounded-l/r` → `rounded-s/e` | scroll-area، input-otp (`border-e` + caps)، toggle-group (`first:rounded-s-md`، `first:border-s`)، sidebar menu-sub (`border-s`)، calendar (بازه‌ها و `[&:first-child]`)، carousel (`ps-4`) |
+
+### تکمیل‌های a11y
+
+- تریگرهای بزرگ‌نمایی نمونه‌کار (`div onClick` بدون کیبورد) → `<button type="button">` با `aria-label` فارسی و `block w-full` (وگرنه button با aspect-ratio فرومی‌ریزد) — شاهد مرورگر: فوکوس+Enter باز کردن Dialog، Escape بستن
+- `DialogDescription` sr-only فارسی برای zoom-dialog نمونه‌کار (رفع هشدار Radix «Missing Description»)
+- کنتراست non-text AA بسته شد: روشن `border #7c929d` · `input #708b96` · `mat-border #a5713c`؛ تاریک `border #5e7079` · `input #62737c` · `mat-border #a3764f`؛ `sidebar-border` هر دو تم mirror border — گیت: ۴۴ pass · ۰ warn · ۰ fail · sync صفر
+
+### موشن
+
+- `MotionSection` روی مشخصات اعلام‌شده: reveal **12px/400ms** با ease برند `[0.22,1,0.36,1]`
+- پوشش reduced-motion: `useReducedMotion` در MotionSection (رندر ثابت) و StatCounter (مدت صفر) + kill-switch سراسری `prefers-reduced-motion` در globals.css (فاز ۳، همهٔ انیمیشن/ترنزیشن‌های CSS)
+
+### استثناهای ثبت‌شدهٔ فاز ۸ (عمداً فیزیکی می‌مانند)
+
+1. ماشین‌ری side محور Radix/vaul: انیمیشن‌های `slide-in-from-left/right` و nudgeهای `data-[side=…]`، جهت‌های فیزیکی drawer (`data-[vaul-drawer-direction=*]` با `right-0/left-0` و `border-l/r`)
+2. ماشین‌ری `side` prop سایدبار: `left-0/right-0` کانتینر + offcanvas، `border-r/l` وابسته به side، ریل (`-right-4`/`left-0`) — چون خودِ side فیزیکی است
+3. الگوهای مرکز‌سازی متقارن: `left-1/2 -translate-x-1/2` (نقطهٔ رادیو، دستگیرهٔ resizable، دکمه‌های carousel، `after:left-1/2` ریل)
+4. آیکن‌های جهت‌دار فیزیکی: `ArrowLeft` به‌مثابه «جلو» در RTL + transformهای hover، `translate-x-px` منوی سایدبار
+5. زمینه‌های LTR عمدی: ورودی‌های `dir="ltr"` با `text-left` (تلفن/ایمیل/URL/عدد) + helper `.ltr-digits`؛ شرط `f.ltr` ادمین؛ `aria-roledescription` انگلیسی طبق WAI-ARIA
+6. Calendar: نگاشت Chevron `orientation` left/right به API خود react-day-picker (کتابخانه‌ای، بدون مصرف فعلی)
+
+### گیت‌های پذیرش فاز ۸
+
+- [x] `bun run lint` صفر · `bunx tsc --noEmit` صفر · گیت کنتراست ۴۴ pass · ۰ warn · ۰ fail · sync صفر
+- [x] E2E مرورگر ۱۲۸۰: خانه/کارت‌ها سالم؛ رنگ border محاسبه‌شده = توکن جدید (`rgb(124,146,157)`)؛ جزئیات نمونه‌کار: کیبورد کامل (Tab/Enter/Escape) + بدون هشدار Radix
+- [x] موبایل ۳۷۵: منوی Sheet از سمت start باز و بستن در end؛ بدون overflow افقی؛ footer در overflow طبیعی

@@ -2,6 +2,24 @@
 
 فرمت: Keep a Changelog · نسخه‌گذاری بر اساس فازهای مأموریت OMEGA
 
+## [Phase 8 — Motion / RTL / A11y] — 2026-12-06
+
+### Changed
+- مهاجرت physical→logical properties در ۲۳ فایل (۱۸ primitive + ۵ فایل اپ): `text-left/right→text-start/end`، `ml/mr→ms/me`، `pl/pr→ps/pe`، `left-/right-→start-/end-`، `border-l/r→border-s/e`، `rounded-l/r→rounded-s/e` (سجل کامل: COMPONENT_STANDARDS §۸) — در RTL موقعیت رندر حفظ و معناشناسی درست شد
+- توکن‌های non-text به AA رسیدند (WCAG 1.4.11 ≥3.0): روشن border `#7c929d` · input `#708b96` · mat-border `#a5713c`؛ تاریک border `#5e7079` · input `#62737c` · mat-border `#a3764f` (+ mirror sidebar-border) — `tokens.ts` و `globals.css` همگام با گیت sync
+- موشن: `MotionSection` روی مشخصات اعلام‌شده reveal **12px/400ms** (ease برند)؛ زنجیرهٔ reduced-motion (useReducedMotion + kill-switch CSS فاز ۳) حفظ شد
+
+### Fixed
+- تریگرهای بزرگ‌نمایی نمونه‌کار (`div onClick` بدون کیبورد) → `<button>` با `aria-label` فارسی و `block w-full` + `DialogDescription` sr-only — هشدار Radix بسته شد؛ شاهد مرورگر: Tab/Enter/Escape
+- ۸ هشدار non-text backlog فاز ۳ بسته شد: گیت از «۳۶ pass · ۸ warn» به «۴۴ pass · ۰ warn · ۰ fail»
+
+### Verification
+- lint صفر · tsc صفر · گیت کنتراست ۴۴/۰/۰/sync۰ · E2E مرورگر ۱۲۸۰+۳۷۵ (Dialog کیبورد، Sheet موبایل از start، `getComputedStyle` توکن جدید `rgb(124,146,157)`) · footer در overflow طبیعی
+
+### Known limitations
+- استثناهای فیزیکی ثبت‌شدهٔ §۸: ماشین‌ری side محور Radix/vaul/sidebar، مرکزسازی‌های متقارن `left-1/2`، آیکن‌های جهت‌دار `ArrowLeft`، زمینه‌های LTR عمدی (`dir="ltr"` + `.ltr-digits`)
+- نویز hydration فقط-Radix: `aria-controls="radix-*"` بین SSR/client متفاوت تولید می‌شود (ID خودکار Radix روی React 19) — بی‌اثر بر عملکرد؛ پیش از فاز ۸ موجود بود
+
 ## [Phase 7 — Dashboards & Admin (Workspace + Control Room)] — 2026-12-05
 
 ### Changed

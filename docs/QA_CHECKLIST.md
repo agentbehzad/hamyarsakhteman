@@ -22,9 +22,11 @@
 | 14 | مسیرهای بلاگ | ✅ | `/blog`, `/blog/[slug]`, `/blog/category/[x]` |
 | 15 | sitemap | ✅ | `/sitemap.xml` = 200؛ شامل تاکسونومی×شهر |
 | 16 | metadata معتبر | ⚠️ | معتبر ولی سراسری — per-route در فاز ۶ |
-| 17 | موبایل RTL | ✅ | فاز ۷: admin/commissions/user/pro در 375px بدون overflow افقی |
+| 17 | موبایل RTL | ✅ | فاز ۷: پنل‌ها در 375px بدون overflow · فاز ۸: مهاجرت logical properties + Sheet موبایل از start و بستن در end |
 | 18 | صفر خطای کنسول بحرانی | ✅ | فاز ۷: سه پنل در Agent Browser — صفر خطا و صفر هشدار |
 | 19 | build تولید | ➖ | ممنوع در سندباکس؛ جایگزین: tsc صفر + eslint صفر (تأیید شد) |
+| 20 | کنتراست non-text (WCAG 1.4.11) | ✅ | فاز ۸: گیت ۴۴ pass · ۰ warn — border/input/mat-border هر دو تم ≥3.0؛ رنگ محاسبه‌شدهٔ مرورگر = توکن جدید |
+| 21 | prefers-reduced-motion | ✅ | فاز ۸: kill-switch سراسری CSS + `useReducedMotion` در MotionSection/StatCounter؛ MotionSection روی reveal 12px/400ms |
 
 ## روال هر تسک (Part 8 مأموریت)
 

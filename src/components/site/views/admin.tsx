@@ -22,7 +22,8 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useFetch } from "@/components/site/use-fetch";
 import { Spinner, EmptyState } from "@/components/site/shared";
-import { faDateTime, faDate, toFa, money, faNum } from "@/lib/format";
+import { toFa, money, faNum } from "@/lib/format";
+import { formatJalali } from "@/lib/jalali";
 import { STATUS_LABELS, STATUS_COLORS, TYPE_LABELS, LEAD_STATUSES } from "@/lib/constants";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -397,7 +398,7 @@ function LeadsAdmin() {
                       <p className="text-xs font-bold">{money(l.commissionAmount)}</p>
                       <p className="text-[11px] text-muted-foreground">{l.commissionPaid ? "تسویه‌شده" : "تسویه‌نشده"}</p>
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{faDate(l.createdAt)}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{formatJalali(l.createdAt, "d MMMM yyyy")}</TableCell>
                     <TableCell className="text-center">
                       <Switch
                         checked={l.commissionPaid}
@@ -560,7 +561,7 @@ function LeadsAdmin() {
               </div>
 
               <p className="text-xs leading-6 text-muted-foreground">
-                تاریخ ثبت: {faDateTime(detail.createdAt)} · تسویه کمیسیون از طریق تیک جدول لیدها یا نمای «کمیسیون‌ها» انجام می‌شود و در گزارش اقدامات ثبت می‌گردد.
+                تاریخ ثبت: {formatJalali(detail.createdAt, "d MMMM yyyy 'ساعت' HH:mm")} · تسویه کمیسیون از طریق تیک جدول لیدها یا نمای «کمیسیون‌ها» انجام می‌شود و در گزارش اقدامات ثبت می‌گردد.
               </p>
             </div>
           )}
@@ -768,7 +769,7 @@ function MaterialInquiriesAdmin() {
                 <div className="rounded-xl border bg-card p-3">
                   <dt className="text-xs text-muted-foreground">فروشنده</dt>
                   <dd className="mt-1 font-bold">{detail.sellerTitle}</dd>
-                  <dd className="mt-0.5 text-[11px] text-muted-foreground">تاریخ ثبت: {faDateTime(detail.createdAt)}</dd>
+                  <dd className="mt-0.5 text-[11px] text-muted-foreground">تاریخ ثبت: {formatJalali(detail.createdAt, "d MMMM yyyy 'ساعت' HH:mm")}</dd>
                 </div>
               </dl>
               <div className="rounded-xl border bg-card p-3">
@@ -920,7 +921,7 @@ function ProsAdmin() {
                   <TableCell className="text-sm">
                     {toFa(p.ratingAvg.toFixed(1))} ({toFa(p.ratingCount)})
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{faDate(p.createdAt)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{formatJalali(p.createdAt, "d MMMM yyyy")}</TableCell>
                   <TableCell className="text-center">
                     <div className="flex flex-col items-center gap-1.5">
                       <Switch checked={p.verified} onCheckedChange={(v) => setPro({ id: p.id, verified: v }, v ? "متخصص تأیید شد" : "تأیید لغو شد")} />
@@ -1032,7 +1033,7 @@ function ReviewsAdmin() {
                       <Star key={s} className={`h-4 w-4 ${s <= r.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}`} />
                     ))}
                   </span>
-                  <span className="text-xs text-muted-foreground">{faDateTime(r.createdAt)}</span>
+                  <span className="text-xs text-muted-foreground">{formatJalali(r.createdAt, "d MMMM yyyy 'ساعت' HH:mm")}</span>
                 </div>
               </div>
               <p className="mt-2 text-sm leading-7">{r.comment}</p>
@@ -1581,7 +1582,7 @@ function PostsAdmin() {
                     <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">پیش‌نویس</span>
                   )}
                 </TableCell>
-                <TableCell className="text-xs text-muted-foreground">{p.publishedAt ? faDate(p.publishedAt) : "—"}</TableCell>
+                <TableCell className="text-xs text-muted-foreground">{p.publishedAt ? formatJalali(p.publishedAt, "d MMMM yyyy") : "—"}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">
                     <Button size="sm" variant="ghost" onClick={() => openEdit(p)} aria-label="ویرایش مقاله">
@@ -1702,7 +1703,7 @@ function AuditAdmin() {
               <TableCell className="text-sm">{a.entity}</TableCell>
               <TableCell className="max-w-xs truncate text-xs text-muted-foreground">{a.detail || "—"}</TableCell>
               <TableCell className="text-xs" dir="ltr">{a.adminEmail}</TableCell>
-              <TableCell className="text-xs text-muted-foreground">{faDateTime(a.createdAt)}</TableCell>
+              <TableCell className="text-xs text-muted-foreground">{formatJalali(a.createdAt, "d MMMM yyyy 'ساعت' HH:mm")}</TableCell>
             </TableRow>
           ))}
         </TableBody>

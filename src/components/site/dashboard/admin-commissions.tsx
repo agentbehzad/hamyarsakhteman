@@ -250,15 +250,16 @@ export default function CommissionsAdmin() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
           <div className="flex flex-wrap gap-2" role="group" aria-label="فیلتر وضعیت تسویه">
             {SETTLE_FILTERS.map((f) => (
-              <button
+              <Button
                 key={f.key}
                 type="button"
                 onClick={() => setFilter(f.key)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                variant={filter === f.key ? "default" : "outline"}
+                className={
                   filter === f.key
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary"
-                }`}
+                    ? "h-auto rounded-full border border-primary px-3 py-1.5 gap-1.5 text-xs font-medium shadow-none hover:bg-primary"
+                    : "h-auto rounded-full border border-border bg-card px-3 py-1.5 gap-1.5 text-xs font-medium text-muted-foreground shadow-none hover:border-primary hover:bg-card hover:text-primary dark:border-border dark:bg-card dark:hover:bg-card"
+                }
               >
                 {f.label}
                 <span
@@ -268,7 +269,7 @@ export default function CommissionsAdmin() {
                 >
                   {toFa(chipCounts[f.key])}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
           <div className="flex flex-1 gap-2 sm:max-w-xs">

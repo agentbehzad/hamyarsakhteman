@@ -512,7 +512,7 @@ export function CategoryTreePage({
           <Accordion type="single" collapsible className="rounded-2xl border bg-card px-5 shadow-soft">
             {faq.map((f, i) => (
               <AccordionItem key={i} value={`faq-${i}`}>
-                <AccordionTrigger className="text-right text-sm font-bold md:text-base">{f.q}</AccordionTrigger>
+                <AccordionTrigger className="text-start text-sm font-bold md:text-base">{f.q}</AccordionTrigger>
                 <AccordionContent className="text-sm leading-7 text-muted-foreground">{f.a}</AccordionContent>
               </AccordionItem>
             ))}

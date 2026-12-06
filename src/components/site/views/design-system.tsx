@@ -28,7 +28,7 @@ const FA_LABELS: Record<string, string> = {
   "primary-foreground": "متن روی اصلی",
   secondary: "سطح دوم",
   "secondary-foreground": "متن روی دوم",
-  muted: "بلوک کم\u200cرنگ",
+  muted: "بلوک کم‌رنگ",
   "muted-foreground": "متن ثانویه",
   accent: "نقطه دیتوم (کهربایی)",
   "accent-foreground": "متن روی کهربایی",
@@ -101,13 +101,13 @@ export default function DesignSystemView() {
           <TarazMark size={56} />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-black text-foreground md:text-3xl">طراحی\u200cنما تراز</h1>
+              <h1 className="text-2xl font-black text-foreground md:text-3xl">طراحی‌نما تراز</h1>
               <Badge variant="outline" className="border-primary/40 text-primary">داخلی — تیم طراحی</Badge>
             </div>
             <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
-              مرجع نمایش هویت «تراز» و توکن\u200cهای طراحی همیارساختمان. تک\u200cمنبع:
+              مرجع نمایش هویت «تراز» و توکن‌های طراحی همیارساختمان. تک‌منبع:
               <code className="mx-1 rounded bg-muted px-1.5 py-0.5 font-mono text-xs" dir="ltr">src/design/tokens.ts</code>
-              — گیت همگام\u200cسازی و کنتراست:
+              — گیت همگام‌سازی و کنتراست:
               <code className="mx-1 rounded bg-muted px-1.5 py-0.5 font-mono text-xs" dir="ltr">bun run check:contrast</code>
             </p>
           </div>
@@ -122,16 +122,16 @@ export default function DesignSystemView() {
         <Section
           id="brand"
           title="نشانه — نقطه دیتوم"
-          hint="قاب تراز Teal، شبکه مویی دیتوم و یک نقطه کهربایی ثابت. فاصله پیرامونی ≥۲۵٪ عرض نشانه؛ کمینه ۲۴ پیکسل؛ نقطه کهربایی در هیچ نسخه\u200cای تغییر رنگ نمی\u200cدهد."
+          hint="قاب تراز Teal، شبکه مویی دیتوم و یک نقطه کهربایی ثابت. فاصله پیرامونی ≥۲۵٪ عرض نشانه؛ کمینه ۲۴ پیکسل؛ نقطه کهربایی در هیچ نسخه‌ای تغییر رنگ نمی‌دهد."
         >
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <figure className="rounded-xl border bg-card p-4 text-center shadow-soft">
-              <img src="/brand/taraz-mark.svg" alt="نشان تراز — تمام\u200cرنگ" className="mx-auto h-16 w-16" />
-              <figcaption className="mt-2 text-xs text-muted-foreground">تمام\u200cرنگ (زمینه روشن)</figcaption>
+              <img src="/brand/taraz-mark.svg" alt="نشان تراز — تمام‌رنگ" className="mx-auto h-16 w-16" />
+              <figcaption className="mt-2 text-xs text-muted-foreground">تمام‌رنگ (زمینه روشن)</figcaption>
             </figure>
             <figure className="rounded-xl border bg-card p-4 text-center shadow-soft">
-              <img src="/brand/taraz-mark-mono.svg" alt="نشان تراز — تک\u200cرنگ" className="mx-auto h-16 w-16" />
-              <figcaption className="mt-2 text-xs text-muted-foreground">تک\u200cرنگ Ink (چاپ)</figcaption>
+              <img src="/brand/taraz-mark-mono.svg" alt="نشان تراز — تک‌رنگ" className="mx-auto h-16 w-16" />
+              <figcaption className="mt-2 text-xs text-muted-foreground">تک‌رنگ Ink (چاپ)</figcaption>
             </figure>
             <figure className="rounded-xl border bg-brand-deep p-4 text-center shadow-soft">
               <img src="/brand/taraz-mark-inverse.svg" alt="نشان تراز — زمینه تیره" className="mx-auto h-16 w-16" />
@@ -170,7 +170,7 @@ export default function DesignSystemView() {
 
           {/* dark preview — tokens resolve through the .dark class */}
           <div className="dark mt-6 rounded-2xl border bg-background p-5">
-            <h3 className="mb-3 text-sm font-bold text-foreground">تیره (پیش\u200cنمایش واقعی توکن\u200cها)</h3>
+            <h3 className="mb-3 text-sm font-bold text-foreground">تیره (پیش‌نمایش واقعی توکن‌ها)</h3>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {SWATCH_KEYS.map((k) => (
                 <Swatch key={k} k={k} v={COLORS.dark[k]} />
@@ -196,11 +196,11 @@ export default function DesignSystemView() {
         <Section
           id="type"
           title="تیپوگرافی"
-          hint={`وزیرمتن Variable (۱۰۰–۹۰۰) — فارسی\u200cمحور، woff2 زیرمجموعه\u200cای با font-display: swap. ارتفاع خط متن ${TYPOGRAPHY.lineHeight.body} و مقاله ${TYPOGRAPHY.lineHeight.article}.`}
+          hint={`وزیرمتن Variable (۱۰۰–۹۰۰) — فارسی‌محور، woff2 زیرمجموعه‌ای با font-display: swap. ارتفاع خط متن ${TYPOGRAPHY.lineHeight.body} و مقاله ${TYPOGRAPHY.lineHeight.article}.`}
         >
           <div className="rounded-xl border bg-card p-6 shadow-soft">
             <p className="text-4xl font-black leading-[1.3] text-foreground">ترازِ ساختمان، ترازِ اعتماد است</p>
-            <p className="mt-4 text-xl font-bold text-secondary-foreground">ساختن، با همیار مطمئن — نمایش وزن\u200cها</p>
+            <p className="mt-4 text-xl font-bold text-secondary-foreground">ساختن، با همیار مطمئن — نمایش وزن‌ها</p>
             <div className="mt-4 grid gap-2 text-foreground sm:grid-cols-2">
               <p className="font-normal">وزن ۴۰۰ — متن معمولی پاراگراف</p>
               <p className="font-medium">وزن ۵۰۰ — تأکید متوسط</p>
@@ -208,7 +208,7 @@ export default function DesignSystemView() {
               <p className="font-black">وزن ۹۰۰ — تیتر و اعداد <span dir="ltr">۰۱۲۳۴۵۶۷۸۹</span></p>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">
-              اعداد فارسی همه\u200cجا؛ شماره\u200cها/SKU داخل ورودی\u200cها LTR با ارقام قابل\u200cخواندن.
+              اعداد فارسی همه‌جا؛ شماره‌ها/SKU داخل ورودی‌ها LTR با ارقام قابل‌خواندن.
             </p>
           </div>
         </Section>
@@ -217,7 +217,7 @@ export default function DesignSystemView() {
         <Section
           id="foundation"
           title={`شعاع، سایه و حرکت — پایه ${RADIUS.base}`}
-          hint={`حرکت: ${MOTION.easing.outQuint} — کلاس .card-lift با ${MOTION.duration.base}. prefers-reduced-motion همه انتقال\u200cها را می\u200cبندد.`}
+          hint={`حرکت: ${MOTION.easing.outQuint} — کلاس .card-lift با ${MOTION.duration.base}. prefers-reduced-motion همه انتقال‌ها را می‌بندد.`}
         >
           <div className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border bg-card p-4">
@@ -229,7 +229,7 @@ export default function DesignSystemView() {
               </div>
             </div>
             <div className="rounded-xl border bg-card p-4">
-              <p className="mb-3 text-xs font-bold text-muted-foreground">سایه لایه\u200cای</p>
+              <p className="mb-3 text-xs font-bold text-muted-foreground">سایه لایه‌ای</p>
               <div className="flex gap-3">
                 <span className="h-12 w-12 rounded-lg bg-card shadow-soft" aria-hidden />
                 <span className="h-12 w-12 rounded-lg bg-card shadow-soft-lg" aria-hidden />
@@ -239,14 +239,14 @@ export default function DesignSystemView() {
             <div className="rounded-xl border bg-card p-4">
               <p className="mb-3 text-xs font-bold text-muted-foreground">حرکت — با ماوس روی کارت بروید</p>
               <div className="card-lift cursor-default rounded-lg border bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground">
-                کارت برجسته\u200cشونده
+                کارت برجسته‌شونده
               </div>
             </div>
           </div>
         </Section>
 
         {/* ── Components ──────────────────────────────────────────────── */}
-        <Section id="components" title="اجزا" hint="وضعیت\u200cهای استاندارد روی primitives موجود — هیچ جزء جدیدی این\u200cجا ساخته نمی\u200cشود.">
+        <Section id="components" title="اجزا" hint="وضعیت‌های استاندارد روی primitives موجود — هیچ جزء جدیدی این‌جا ساخته نمی‌شود.">
           <div className="space-y-4 rounded-xl border bg-card p-6 shadow-soft">
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm">اولیه</Button>
@@ -261,7 +261,7 @@ export default function DesignSystemView() {
             </div>
             <Separator />
             <div className="flex flex-wrap items-center gap-2">
-              <Badge>پیش\u200cفرض</Badge>
+              <Badge>پیش‌فرض</Badge>
               <Badge variant="secondary">دوم</Badge>
               <Badge variant="outline">خطی</Badge>
               <Badge variant="destructive">ردشده</Badge>
@@ -327,7 +327,7 @@ export default function DesignSystemView() {
               <div className="rounded-xl border border-white/20 bg-white/10 px-5 py-3 backdrop-blur">
                 <p className="text-sm font-bold text-white">سطح تیره — hero / footer</p>
                 <p className="mt-1 text-xs text-slate-300">
-                  شبکه با شفافیت ۷٪ paper — نقطه کهربایی ثابت می\u200cماند.
+                  شبکه با شفافیت ۷٪ paper — نقطه کهربایی ثابت می‌ماند.
                 </p>
               </div>
             </div>
@@ -338,11 +338,11 @@ export default function DesignSystemView() {
         <Section
           id="rtl"
           title="RTL / LTR"
-          hint="کامپوننت\u200cها فقط با ویژگی\u200cهای منطقی (ps/pe/ms/me/start/end) نوشته می\u200cشوند — تغییر dir نباید چیزی را بشکند."
+          hint="کامپوننت‌ها فقط با ویژگی‌های منطقی (ps/pe/ms/me/start/end) نوشته می‌شوند — تغییر dir نباید چیزی را بشکند."
         >
           <div className="rounded-xl border bg-card p-5 shadow-soft">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <span className="text-sm font-bold text-foreground">جهت نمایش: {dir === "rtl" ? "راست\u200cبه\u200cچپ" : "چپ\u200cبه\u200cراست"}</span>
+              <span className="text-sm font-bold text-foreground">جهت نمایش: {dir === "rtl" ? "راست‌به‌چپ" : "چپ‌به‌راست"}</span>
               <label className="flex items-center gap-2 text-sm text-muted-foreground">
                 RTL
                 <Switch
@@ -373,9 +373,9 @@ export default function DesignSystemView() {
               </h3>
               <ul className="mt-3 list-disc space-y-1.5 pe-5 text-sm leading-6 text-foreground">
                 <li>مصرف توکن/کلاس (bg-primary، text-muted-foreground، bg-brand-deep)</li>
-                <li>کهربایی فقط به\u200cعنوان نقطه/نشانه با متن Ink روی آن</li>
+                <li>کهربایی فقط به‌عنوان نقطه/نشانه با متن Ink روی آن</li>
                 <li>خط مویی برای جداسازی تزئینی؛ مرز تعاملی با توکن border</li>
-                <li>آیکون\u200cهای جهت\u200cدار در RTL آینه شوند (chevron ها)</li>
+                <li>آیکون‌های جهت‌دار در RTL آینه شوند (chevron ها)</li>
               </ul>
             </div>
             <div className="rounded-xl border bg-card p-5 shadow-soft">
@@ -383,10 +383,10 @@ export default function DesignSystemView() {
                 <XCircle className="h-4 w-4" aria-hidden /> نکنید
               </h3>
               <ul className="mt-3 list-disc space-y-1.5 pe-5 text-sm leading-6 text-foreground">
-                <li>هگز خام در کامپوننت\u200cها — تک\u200cمنبع tokens.ts است</li>
-                <li>کهربایی به\u200cعنوان رنگ متن روی زمینه روشن (کنتراست متن ~۱.۹:۱)</li>
+                <li>هگز خام در کامپوننت‌ها — تک‌منبع tokens.ts است</li>
+                <li>کهربایی به‌عنوان رنگ متن روی زمینه روشن (کنتراست متن ~۱.۹:۱)</li>
                 <li>بیش از ~۵٪ سطح صفحه کهربایی</li>
-                <li>آینه\u200cکردن لوگو، تصاویر و ساعت — فقط آیکون\u200cهای جهت\u200cدار</li>
+                <li>آینه‌کردن لوگو، تصاویر و ساعت — فقط آیکون‌های جهت‌دار</li>
               </ul>
             </div>
           </div>
@@ -394,7 +394,7 @@ export default function DesignSystemView() {
       </div>
 
       <p className="mt-12 rounded-xl border bg-muted/50 p-4 text-xs leading-6 text-muted-foreground">
-        OMEGA ∞ v2 — Wave 1 · تک\u200cمنبع: <code className="font-mono" dir="ltr">src/design/tokens.ts</code> ·
+        OMEGA ∞ v2 — Wave 1 · تک‌منبع: <code className="font-mono" dir="ltr">src/design/tokens.ts</code> ·
         همگام با <code className="font-mono" dir="ltr">src/app/globals.css</code> ·
         گیت: <code className="font-mono" dir="ltr">bun run check:contrast</code> ·
         دارایی برند: <code className="font-mono" dir="ltr">design-system/assets/brand/</code> ·

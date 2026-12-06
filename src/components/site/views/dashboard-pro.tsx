@@ -74,7 +74,7 @@ export default function ProDashboard({ sub }: { sub: string }) {
           <Link
             key={t.key}
             href={t.href}
-            className={`flex shrink-0 items-center gap-1.5 rounded-t-lg px-4 py-2.5 text-sm font-medium transition-colors ${
+            className={`flex shrink-0 items-center gap-1.5 rounded-t-lg px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${
               tab === t.key ? "border-b-2 border-primary bg-secondary/60 text-primary" : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -182,23 +182,27 @@ function ProLeads({ leads, onChanged }: { leads: ProLead[]; onChanged: () => voi
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
             <span className="text-xs font-medium text-muted-foreground">تغییر وضعیت:</span>
             {["new", "contacted", "won", "lost"].map((s) => (
-              <button
+              <Button
                 key={s}
                 onClick={() => setStatus(l.id, s)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-                  l.status === s ? "bg-primary text-primary-foreground" : "border text-muted-foreground hover:bg-muted"
-                }`}
+                variant={l.status === s ? "default" : "outline"}
+                className={
+                  l.status === s
+                    ? "h-auto rounded-lg px-3 py-1.5 text-xs font-bold shadow-none hover:bg-primary"
+                    : "h-auto rounded-lg border border-border bg-transparent px-3 py-1.5 text-xs font-bold text-muted-foreground shadow-none hover:bg-muted hover:text-muted-foreground dark:border-border dark:bg-transparent dark:hover:bg-muted"
+                }
               >
                 {STATUS_LABELS[s]}
-              </button>
+              </Button>
             ))}
             {editing !== l.id ? (
-              <button
+              <Button
                 onClick={() => { setEditing(l.id); setNote(l.proResponseNote || ""); }}
-                className="rounded-lg border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted"
+                variant="outline"
+                className="h-auto rounded-lg border-border bg-transparent px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-none hover:bg-muted hover:text-muted-foreground dark:border-border dark:bg-transparent dark:hover:bg-muted"
               >
                 یادداشت پاسخ
-              </button>
+              </Button>
             ) : (
               <div className="flex w-full flex-col gap-2 sm:flex-row">
                 <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="مثال: قرار بازدید شنبه ۱۰ صبح" className="flex-1" />

@@ -13,7 +13,8 @@ import { useBootstrap } from "@/components/site/bootstrap-context";
 import { useFetch } from "@/components/site/use-fetch";
 import { buildCategoryIndex, categoryHref } from "@/lib/taxonomy";
 import { Button } from "@/components/ui/button";
-import { maskPhone, faDate, toFa } from "@/lib/format";
+import { maskPhone, toFa } from "@/lib/format";
+import { formatJalali } from "@/lib/jalali";
 import type { ProDetailData } from "@/lib/types";
 
 export default function ProProfile({ slug }: { slug: string }) {
@@ -139,7 +140,7 @@ export default function ProProfile({ slug }: { slug: string }) {
                   <Eye className="h-4 w-4" aria-hidden />
                   {toFa(pro.viewCount)} بازدید
                 </span>
-                <span>عضویت از {faDate(pro.createdAt)}</span>
+                <span>عضویت از {formatJalali(pro.createdAt, "d MMMM yyyy")}</span>
               </div>
             </div>
           </div>
@@ -249,7 +250,7 @@ export default function ProProfile({ slug }: { slug: string }) {
                   <StarRating rating={r.rating} />
                 </div>
                 <p className="mt-3 text-sm leading-7 text-foreground/90">{r.comment}</p>
-                <p className="mt-2 text-xs text-muted-foreground">{faDate(r.createdAt)}</p>
+                <p className="mt-2 text-xs text-muted-foreground">{formatJalali(r.createdAt, "d MMMM yyyy")}</p>
               </article>
             ))}
           </div>

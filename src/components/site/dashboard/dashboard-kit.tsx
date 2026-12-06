@@ -35,11 +35,14 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import type { LucideIcon } from "lucide-react";
 import { toFa, faNum, money, faDateTime } from "@/lib/format";
 import { STATUS_LABELS, LEAD_STATUSES } from "@/lib/constants";
 import { CHARTS } from "@/design/tokens";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import Link from "@/lib/router";
 
 // ---------------------------------------------------------------- palette (Hamyar design tokens)
@@ -169,21 +172,25 @@ export function TrendChip({ trend }: { trend: Trend | null }) {
   );
 }
 
+// Phase 7: KpiCard composed on ui/card (visual-preserving: gap-0 py-4 px-4
+// overrides neutralize the Card defaults; rounded-2xl + shadow-soft passthrough).
 export function KpiCard({
   title, value, icon, trend, hint,
 }: { title: string; value: string; icon: React.ReactNode; trend: Trend | null; hint?: string }) {
   return (
-    <div className="rounded-2xl border bg-card p-4 shadow-soft">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted-foreground">{title}</span>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">{icon}</span>
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <p className="text-xl font-extrabold text-foreground">{value}</p>
-        <TrendChip trend={trend} />
-      </div>
-      {hint && <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p>}
-    </div>
+    <Card className="gap-0 rounded-2xl py-4 shadow-soft">
+      <CardContent className="px-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-muted-foreground">{title}</span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">{icon}</span>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <p className="text-xl font-extrabold text-foreground">{value}</p>
+          <TrendChip trend={trend} />
+        </div>
+        {hint && <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p>}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -404,6 +411,34 @@ export function ActivityFeedCard({ events, emptyText = "فعالیتی ثبت ن
         </ul>
       )}
     </section>
+  );
+}
+
+// ---------------------------------------------------------------- quick actions
+// Phase 7: single Button-asChild implementation replaces the three identical
+// hand-rolled anchor tiles (user/pro/admin overview) — per the primitives
+// contract (no parallel implementations; CTA anchors ride ui/button per the
+// Phase 6 Button-asChild rules). Visual-preserving overrides keep the original
+// tile paddings/rounding; the contract focus ring comes for free.
+export function QuickActions({
+  items, label,
+}: { items: { href: string; label: string; icon: LucideIcon }[]; label: string }) {
+  return (
+    <div className="flex flex-wrap gap-2" aria-label={label}>
+      {items.map((a) => (
+        <Button
+          key={a.href}
+          asChild
+          variant="outline"
+          className="h-auto rounded-xl border-border bg-card px-3.5 py-2 has-[>svg]:px-3.5 gap-1.5 text-sm font-medium text-foreground shadow-none hover:border-primary hover:bg-card hover:text-primary dark:border-border dark:bg-card dark:hover:bg-card"
+        >
+          <Link href={a.href}>
+            <a.icon className="size-4" aria-hidden />
+            {a.label}
+          </Link>
+        </Button>
+      ))}
+    </div>
   );
 }
 

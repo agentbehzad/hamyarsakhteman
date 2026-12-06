@@ -203,13 +203,13 @@ export default function ProProfile({ slug }: { slug: string }) {
                     {p.beforeImage && (
                       <Image src={p.beforeImage} alt={`${p.title} — قبل`} fill sizes="(max-width: 768px) 50vw, 350px" className="object-cover" />
                     )}
-                    <span className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-bold text-white">قبل</span>
+                    <span className="absolute bottom-2 start-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-bold text-white">قبل</span>
                   </div>
                   <div className="relative aspect-[4/3] bg-muted">
                     {p.afterImage && (
                       <Image src={p.afterImage} alt={`${p.title} — بعد`} fill sizes="(max-width: 768px) 50vw, 350px" className="object-cover" />
                     )}
-                    <span className="absolute bottom-2 left-2 rounded-md bg-emerald-700/80 px-2 py-0.5 text-xs font-bold text-white">بعد</span>
+                    <span className="absolute bottom-2 end-2 rounded-md bg-emerald-700/80 px-2 py-0.5 text-xs font-bold text-white">بعد</span>
                   </div>
                 </div>
                 <div className="p-4">

@@ -31,7 +31,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import {
   buildMonthly, trendOf, statusDist,
   KpiCard, LeadsTrendChart, StatusDonut,
-  ActivityFeedCard, mergeActivity, DashboardSkeleton, EmptyBlock,
+  ActivityFeedCard, mergeActivity, DashboardSkeleton, EmptyBlock, QuickActions,
   type ActivityEvent, type StatusDistItem,
 } from "./dashboard-kit";
 import type { LeadData } from "@/lib/types";
@@ -181,19 +181,8 @@ export default function UserDashboardOverview({ leads, reviews }: UserPanelLike)
         </p>
       </div>
 
-      {/* quick actions */}
-      <div className="flex flex-wrap gap-2" aria-label="دسترسی سریع">
-        {QUICK_ACTIONS.map((a) => (
-          <Link
-            key={a.href}
-            href={a.href}
-            className="inline-flex items-center gap-1.5 rounded-xl border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
-          >
-            <a.icon className="h-4 w-4" aria-hidden />
-            {a.label}
-          </Link>
-        ))}
-      </div>
+      {/* quick actions — Phase 7: shared Button-asChild implementation (dashboard-kit) */}
+      <QuickActions items={QUICK_ACTIONS} label="دسترسی سریع" />
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">

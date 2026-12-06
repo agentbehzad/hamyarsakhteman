@@ -25,7 +25,6 @@ import {
   Eye,
   FolderOpen,
   Hammer,
-  Inbox,
   Star,
   UserRound,
   ArrowLeft,
@@ -37,7 +36,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import {
   buildMonthly, trendOf, statusDist, compactMoney,
   LeadsTrendChart, StatusDonut, ActivityFeedCard, DashboardSkeleton,
-  mergeActivity, KpiCard, type ActivityEvent,
+  mergeActivity, KpiCard, EmptyBlock, QuickActions, type ActivityEvent,
 } from "./dashboard-kit";
 
 // ---------------------------------------------------------------- types (shared with the panel)
@@ -78,7 +77,7 @@ function RecentLeadsTable({ leads }: { leads: ProLead[] }) {
       </div>
       {leads.length === 0 ? (
         <div className="p-5">
-          <EmptyProBlock text="هنوز درخواستی دریافت نکرده‌اید." />
+          <EmptyBlock text="هنوز درخواستی دریافت نکرده‌اید." />
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -115,15 +114,6 @@ function RecentLeadsTable({ leads }: { leads: ProLead[] }) {
         </div>
       )}
     </section>
-  );
-}
-
-function EmptyProBlock({ text }: { text: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-muted/40 px-4 py-10 text-center">
-      <Inbox className="h-8 w-8 text-muted-foreground/60" aria-hidden />
-      <p className="text-sm text-muted-foreground">{text}</p>
-    </div>
   );
 }
 
@@ -205,19 +195,8 @@ export default function ProDashboardOverview({ data }: { data: ProPanel }) {
         </p>
       </div>
 
-      {/* quick actions */}
-      <div className="flex flex-wrap gap-2" aria-label="دسترسی سریع">
-        {QUICK_ACTIONS(pro.slug).map((a) => (
-          <Link
-            key={a.href}
-            href={a.href}
-            className="inline-flex items-center gap-1.5 rounded-xl border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
-          >
-            <a.icon className="h-4 w-4" aria-hidden />
-            {a.label}
-          </Link>
-        ))}
-      </div>
+      {/* Phase 7: shared Button-asChild quick actions (dashboard-kit) */}
+      <QuickActions items={QUICK_ACTIONS(pro.slug)} label="دسترسی سریع" />
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">

@@ -22,7 +22,7 @@ import {
 const ROOT = join(import.meta.dir, "..");
 const CSS_PATH = join(ROOT, "src/app/globals.css");
 
-// ── WCAG relative luminance & contrast ratio ────────────────────────────────────
+// ── WCAG relative luminance & contrast ratio ────────────────────────────────
 
 function srgbToLinear(channel: number): number {
   const c = channel / 255;
@@ -48,7 +48,7 @@ function contrastRatio(fg: string, bg: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// ── Parse globals.css :root and .dark blocks ────────────────────────────────────
+// ── Parse globals.css :root and .dark blocks ────────────────────────────────
 
 function parseCssVars(css: string, selector: string): Record<string, string> {
   const re = new RegExp(`${selector}\\s*\\{([\\s\\S]*?)\\n\\}`);
@@ -56,10 +56,10 @@ function parseCssVars(css: string, selector: string): Record<string, string> {
   if (!block) throw new Error(`selector "${selector}" not found in globals.css`);
   const vars: Record<string, string> = {};
   for (const line of block.split("\n")) {
-    const m = line.match(/^\\s*(--[\\w-]+)\\s*:\s*([^;]+);/);
+    const m = line.match(/^\s*(--[\w-]+)\s*:\s*([^;]+);/);
     if (!m) continue;
     const value = m[2]
-      .replace(/\\/\*[\\s\\S]*?\\*\//g, "")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
       .trim()
       .toLowerCase();
     vars[m[1]] = value;

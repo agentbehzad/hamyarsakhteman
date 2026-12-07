@@ -74,7 +74,7 @@ Browser verification (agent-browser, dev server :3000):
   bottom (`footerBottomGap: 0`).
 - Console: 0 errors / 0 warnings.
 - Flow — client guard: filled form without category → toast
-  «دسته خدمت را انتخاب کنید", hash unchanged; empty submit → native
+  «دسته خدمت را انتخاب کنید», hash unchanged; empty submit → native
   `required` validation blocks (preserved pre-existing behavior).
 - Flow — category deep link `#/request?category=abnie&city=takab` (fresh
   load): prefill applied — `CategoryPathSummary` renders «انتخاب شما:

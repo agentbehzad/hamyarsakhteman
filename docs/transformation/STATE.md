@@ -7,10 +7,12 @@
 
 - **Phase**: BUILD (OMEGA ∞ v3 nested master prompt — supersedes v2; waves 0–3
   executed under v2 remain valid)
-- **Wave**: 5 tranche 1 complete (2026-12-07) — request engine rebuilt
-  (REQUEST stage, editorial TARAZ surface) + pre-existing deep-link prefill
-  defect fixed; 1/1 file blob-converged (see `evidence/wave-5.md`). Next:
-  Wave 5 tranche 2 (closeout Lighthouse probe), then Wave 6 (R1 test/CI).
+- **Wave**: 5 complete (2026-12-07) — t1 request engine rebuild (1/1
+  blob-converged) + t2 closeout Lighthouse probe done (docs-only tranche: no
+  source changes; CLS green everywhere, unthrottled LCP 624 ms ✓, trace-verified
+  deep-link LCP architecture finding recorded as the D-011 candidate — see
+  `evidence/wave-5.md` closeout). Next: Wave 6 (R1 test/CI), then the D-011
+  deep-link-shell tranche as its own architecture wave.
 - **Branch**: `transform/omega-v2` (created from `main`)
 - **Base commit SHA**: `ca409917dda87e8adc691c82c2e464f531ccd97a`
 - **Remote head after Wave 1**: `824664c79f27ac129c64575f66507865188146cd`
@@ -46,6 +48,9 @@
   (2026-12-07) — **1/1 t1 code file blob-converged** (`static.tsx`
   `fd45a454` — see `evidence/wave-5.md` convergence record). Local HEAD
   `d47a585`. Docs closeout commits follow.
+- **Wave 5 t2 (closeout)**: docs-only — no code push, no head change;
+  evidence + this file are the only artifacts (see `evidence/wave-5.md`
+  closeout section).
 - **Repo**: `agentbehzad/hamyarsakhteman` (private)
 - **Local mirror**: `/home/z/my-project`, branch `main`, byte-converged with remote
   (verified 2026-12-06 via blob-SHA probes: `docs/` 11/11, `src/lib/` 18/18,
@@ -157,14 +162,29 @@
   guard toast, category+city deep link → tracking ۶۱۰۷۸۴, pro deep link →
   prefill card → tracking ۵۴۶۸۳۱, palette entry, dark mode); 1/1 file
   blob-converged. See `docs/transformation/evidence/wave-5.md`.
+- Wave 5 tranche 2 closeout (2026-12-07): **Lighthouse headless probe on the
+  rebuilt request surface** (form + success states, dev-lab). Success-state
+  SPA transition probed with a Playwright PerformanceObserver harness
+  (Lighthouse cannot reach a post-submit state by URL): LCP 624 ms with the
+  hero H1 as the element, CLS whole-flow 0.0085 (0 notable shifts), console
+  0, deep-link prefill re-verified. Form-state LH runs (simulate ×2 + live
+  devtools) returned a reproducible ~13.2–13.9 s LCP, root-caused via saved
+  trace: **hash-SPA deep links paint the home shell first; the home LCP
+  element is removed from the DOM at the view swap, so the destination
+  view's hero becomes the LCP at its post-hydration paint time** — an
+  architecture pattern (scales with destination hydration weight), not a
+  code regression; recorded as the **D-011 candidate (deep-link shell /
+  route-level first paint)** for its own tranche. CLS: form 0, swap 0.0269,
+  success 0.0085 — all ≤0.1 ✓. TBT/INP production verdicts stay deferred to
+  the approval-gated deploy (standing policy). No source files changed;
+  docs-only. See `evidence/wave-5.md` closeout section.
 
 ## In progress
 
-- Wave 5 tranche 2 (closeout, under v3 `PROMPT_V3_NESTED.md` NODE 2.4):
-  Lighthouse headless probe on the rebuilt request surface (form + success
-  states; dev-lab numbers), production INP/LCP verdict deferred to the
-  approval-gated deploy as standing policy. Then Wave 6 opens with the R1
-  test/CI tranche.
+- Wave 6 tranche 1 (R1, own tranche per NODE 2.5): minimal Vitest suite
+  (server policy, lifecycle transitions, Zod contracts) + GitHub Actions PR
+  workflow (`tsc --noEmit`, `eslint .`, `check:contrast`, tests); never
+  mixed into UI waves.
 
 ## Blocked
 
@@ -193,23 +213,32 @@ See `docs/DESIGN_DECISIONS.md` (D-001 … D-010). Highlights:
 ## Known failures
 
 - Pre-existing: production build not runnable in sandbox (see Blocked).
-- New (introduced by this transformation): none as of Wave 5 t1. Incident
+- New (introduced by this transformation): none as of Wave 5 t2. Incident
   notes: (a) sandbox dev DB wiped at Wave 3 t2 start — restored by the
   documented seeds (no data loss beyond demo rows); (b) Wave 5 t1 session:
   dev server died once without a logged error (restarted, DB intact) and a
   turbopack stale `?id=` module endpoint served old builds to the browser
   mid-debugging (diagnosed via stack probe; resolved by the restart) —
   environment tooling, not app code; details in `evidence/wave-5.md`.
+  (c) Wave 5 t2: throttled dev-lab Lighthouse LCP on hash deep links is
+  high (~13.8 s on `#/request`) — trace-verified root cause is the
+  home-first-paint + swap architecture of the hash-SPA, not a surface
+  regression (unthrottled LCP 624 ms; CLS green). Recorded as the D-011
+  architecture candidate, not a code failure.
 
 ## Next three actions
 
-1. Wave 5 tranche 2 (closeout): Lighthouse headless probe on the rebuilt
-   request surface — LCP/CLS dev-lab numbers appended to
-   `evidence/wave-5.md`; fix any regression at the root; keep the
-   viewport-tall shell pattern in scope for every touched view.
-2. Wave 6 tranche 1 (R1, own tranche per NODE 2.5): minimal Vitest suite
+1. Wave 6 tranche 1 (R1, own tranche per NODE 2.5): minimal Vitest suite
    (server policy, lifecycle transitions, Zod contracts) + GitHub Actions PR
    workflow (`tsc --noEmit`, `eslint .`, `check:contrast`, tests); never
-   mixed into UI waves.
-3. Wave 6 t1 gate: tests green locally, CI workflow file reviewed;
-   commit → MCP push → probe SHAs → update STATE → Persian report.
+   mixed into UI waves. Gate: tests green locally, CI workflow file
+   reviewed; commit → MCP push → probe SHAs → update STATE → Persian
+   report.
+2. D-011 candidate (its own architecture tranche, not mixed into UI
+   waves): deep-link shell / route-level first paint for hash routes —
+   eliminate the home-first LCP transfer on deep links (trace evidence in
+   `evidence/wave-5.md` closeout). Plan first (NODE 4 step 1), including a
+   decision on whether the hash-router architecture itself changes.
+3. Wave 7 (tier-2 readiness): COMPARE flag flip path + favorites/bidding
+   foundations per `PROMPT_V3_NESTED.md` NODE 3.5 — only after Wave 6 and
+   the D-011 tranche.

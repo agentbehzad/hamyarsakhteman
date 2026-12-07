@@ -5,7 +5,8 @@
 
 ## Current position
 
-- **Phase**: BUILD (OMEGA ∞ v2 Transformation Master Prompt)
+- **Phase**: BUILD (OMEGA ∞ v3 nested master prompt — supersedes v2; waves 0–3
+  executed under v2 remain valid)
 - **Wave**: 3 complete + closeout done (2026-12-07) — Lighthouse probe
   recorded (LCP/CLS green, TBT dev-lab only), category CLS incident caught
   & fixed. Next: Wave 4 (pros directory rebuild).
@@ -104,10 +105,18 @@
   `next build`) — production INP/LCP verdict deferred to the approval-gated
   deploy. Gates re-run green after the fix; 1/1 file blob-converged.
   See `docs/transformation/evidence/wave-3.md` (closeout section).
+- OMEGA ∞ v3 nested master prompt (2026-12-07): GitHub benchmark research —
+  4 repository searches + 3 README audits (`servicehub`, `doctor-fix-mvp`,
+  `MYKEYS`) — distilled into `docs/transformation/PROMPT_V3_NESTED.md`:
+  nested-node prompt (identity/contract → context lock → architecture
+  optimization incl. benchmark-adopted trust-lifecycle patterns and the R1
+  test/CI plan → TARAZ redesign tree → wave loop → benchmark ledger →
+  delivery gates → failure modes). Waves 4+ execute under v3.
 
 ## In progress
 
-- Wave 4 planning: pros directory rebuild (FIND stage, fate matrix:
+- Wave 4 planning (under v3 `PROMPT_V3_NESTED.md`): pros directory rebuild
+  (FIND stage, fate matrix:
   pros = Rebuild) + pro-profile enhance — reuse CitySelect/FilterTabs,
   datum rail language; also align the remaining bare-`Spinner` early
   returns (market/pros/dashboard loading shells) to the viewport-tall
@@ -129,7 +138,7 @@ See `docs/DESIGN_DECISIONS.md` (D-001 … D-010). Highlights:
   change, the audit contract (44 pairs, 4.5:1 / 3:1) stays the gate.
 - D-007 border/hairline split · D-008 warning AA step · D-009 SVG-only
   brand assets (rasters at deploy; PNG not pushable via MCP) ·
-  D-010 isDemo seed flag + production query exclusion.
+- D-010 isDemo seed flag + production query exclusion.
 
 ## Pending approvals
 
@@ -148,7 +157,8 @@ See `docs/DESIGN_DECISIONS.md` (D-001 … D-010). Highlights:
 
 ## Next three actions
 
-1. Wave 4 tranche 1: pros directory rebuild (`ProsView`) — editorial FIND
+1. Wave 4 tranche 1 (under `PROMPT_V3_NESTED.md`): pros directory rebuild
+   (`ProsView`) — editorial FIND
    surface on TARAZ tokens: CitySelect + FilterTabs reuse, datum rails,
    numbered sections, honest empty states.
 2. Wave 4 t1 gate: tsc + eslint + contrast + 7-viewport sweep + flows

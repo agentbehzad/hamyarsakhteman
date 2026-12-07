@@ -1,17 +1,31 @@
 "use client";
 
+/**
+ * OMEGA ∞ v2 — Wave 3 tranche 1: HOME REBUILD (DISCOVER stage, fate matrix: Rebuild).
+ *
+ * Editorial TARAZ homepage — Persian typography as architecture:
+ *   - Photo hero replaced by a paper hero on the Datum Grid (LCP = the H1 itself).
+ *   - One signal color discipline: Datum Amber appears only as datum points
+ *     (eyebrow mark, section index plates, final CTA) — never as text fill.
+ *   - 8-stage journey map (DISCOVER → COMPLETE) replaces the 3-step "how it
+ *     works"; COMPARE is honestly marked «به‌زودی» (Tier 2 foundations).
+ *   - Stats live in a drawing title-block (کادر مشخصات) beside the hero.
+ *   - Sections are numbered with amber index plates + hairline rules (D-007).
+ *
+ * All color via tokens (src/design/tokens.ts ↔ globals.css). No brand hex.
+ */
+
 import { Fragment, useMemo, useState } from "react";
-import Image from "next/image";
 import {
-  ArrowLeft, BadgeCheck, Banknote, BriefcaseBusiness, Calculator, ChevronDown, ChevronLeft, ClipboardList,
-  HandCoins, HardHat, MapPin, PhoneCall, Search, ShieldCheck, Star, Users,
+  ArrowLeft, BadgeCheck, Banknote, Calculator, ChevronDown, ChevronLeft, ClipboardList,
+  HandCoins, HardHat, Search, ShieldCheck, Star,
 } from "lucide-react";
 import Link, { navigate } from "@/lib/router";
 import { useBootstrap } from "@/components/site/bootstrap-context";
 import { ProCard, PostCard, ProjectCard } from "@/components/site/cards";
 import {
   CardSkeletonGrid, CategoryIcon, JsonLd, LEVEL_CHIP, LEVEL_LABELS_FA,
-  MotionSection, SectionHeading, Spinner, StatCounter,
+  MotionSection, Spinner, StatCounter, TarazPlate,
 } from "@/components/site/shared";
 import { CategoryCascader } from "@/components/site/category-cascader";
 import { buildCategoryIndex, categoryHref, subtreeProCount } from "@/lib/taxonomy";
@@ -31,24 +45,42 @@ const TRUST_CHIPS: { icon: IconType; label: string }[] = [
   { icon: HandCoins, label: "کمیسیون شفاف" },
 ];
 
-const HOW_STEPS: { n: string; icon: IconType; title: string; desc: string }[] = [
+/** 8-stage journey (transformation master prompt §3) mapped to live routes. */
+const JOURNEY: {
+  n: string; en: string; title: string; desc: string;
+  href?: string; cta?: string; soon?: boolean;
+}[] = [
   {
-    n: "۱",
-    icon: Search,
-    title: "جستجو در ۵ سطح",
-    desc: "از بخش تا تخصص دقیق؛ متخصص یا مصالح مورد نیازتان را در ساختار دسته‌بندی پنج‌سطحی پیدا کنید.",
+    n: "۰۱", en: "DISCOVER", title: "کشف", href: "/services", cta: "شروع جستجو",
+    desc: "خدمات و مصالح را در ساختار دسته‌بندی پنج‌سطحی، از بخش تا تخصص، پیدا کنید.",
   },
   {
-    n: "۲",
-    icon: ClipboardList,
-    title: "ثبت درخواست تماس",
-    desc: "فرم کوتاه را پر کنید و کد پیگیری شش‌رقمی بگیرید. ثبت درخواست برای کارفرما کاملاً رایگان است.",
+    n: "۰۲", en: "PLAN", title: "برنامه‌ریزی", href: "/calculators", cta: "ماشین‌حساب‌ها",
+    desc: "با ماشین‌حساب‌های تخصصی، مصالح و هزینه ساخت را پیش از خرید برآورد کنید.",
   },
   {
-    n: "۳",
-    icon: PhoneCall,
-    title: "تماس متخصص و انجام کار",
-    desc: "متخصص تأییدشده با شما تماس می‌گیرد؛ کار با قرارداد شفاف انجام می‌شود و نظر واقعی شما ثبت می‌گردد.",
+    n: "۰۳", en: "FIND", title: "یافتن", href: "/pros", cta: "دیدن متخصصان",
+    desc: "متخصصان تأییدشده و فروشندگان مصالح شهر خود را با نظرات واقعی ببینید.",
+  },
+  {
+    n: "۰۴", en: "COMPARE", title: "مقایسه", soon: true,
+    desc: "گزینه‌ها را کنار هم بسنجید؛ این ایستگاه به‌زودی به سفر اضافه می‌شود.",
+  },
+  {
+    n: "۰۵", en: "REQUEST", title: "درخواست", href: "/request", cta: "ثبت درخواست رایگان",
+    desc: "فرم کوتاه رایگان را پر کنید و کد پیگیری شش‌رقمی بگیرید.",
+  },
+  {
+    n: "۰۶", en: "CONNECT", title: "ارتباط",
+    desc: "متخصص تأییدشده با شما تماس می‌گیرد و جزئیات کار مستقیماً توافق می‌شود.",
+  },
+  {
+    n: "۰۷", en: "MANAGE", title: "مدیریت", href: "/dashboard", cta: "داشبورد",
+    desc: "وضعیت درخواست‌ها و پیگیری‌ها را در داشبورد خود دنبال کنید.",
+  },
+  {
+    n: "۰۸", en: "COMPLETE", title: "تکمیل",
+    desc: "کار را با نظر واقعی خود ببندید؛ تجربه شما معیار متخصصان بعدی است.",
   },
 ];
 
@@ -79,14 +111,14 @@ function splitOnce(text: string, sep: string): [string, string] {
   return [text.slice(0, i), text.slice(i + sep.length)];
 }
 
-/** Highlight «همیار مطمئن» / «همیار» / last word of the hero title in amber. */
+/** Highlight «همیار مطمئن» / «همیار» / last word of the hero title in Taraz Teal. */
 function renderHeroTitle(title: string): React.ReactNode {
   if (title.includes("همیار مطمئن")) {
     const [before, after] = splitOnce(title, "همیار مطمئن");
     return (
       <>
         {before}
-        <span className="text-amber-400">همیار مطمئن</span>
+        <span className="text-primary">همیار مطمئن</span>
         {after}
       </>
     );
@@ -96,7 +128,7 @@ function renderHeroTitle(title: string): React.ReactNode {
     return (
       <>
         {before}
-        <span className="text-amber-400">همیار</span>
+        <span className="text-primary">همیار</span>
         {after}
       </>
     );
@@ -107,8 +139,44 @@ function renderHeroTitle(title: string): React.ReactNode {
   return (
     <>
       {words.slice(0, -1).join(" ")}{" "}
-      <span className="text-amber-400">{last}</span>
+      <span className="text-primary">{last}</span>
     </>
+  );
+}
+
+// ------------------------------------------------------------------ datum section header
+
+/** Numbered editorial section header — amber index plate + hairline rule (D-007). */
+function DatumSection({
+  index, title, subtitle, action, delay = 0, className = "py-12 md:py-14", children,
+}: {
+  index: number;
+  title: string;
+  subtitle?: string;
+  action?: React.ReactNode;
+  delay?: number;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <MotionSection className={className} delay={delay}>
+      <div className="mx-auto max-w-7xl px-4">
+        <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-hairline pb-5">
+          <span
+            aria-hidden
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-black text-accent-foreground"
+          >
+            {toFa(index)}
+          </span>
+          <div className="min-w-0 flex-1 basis-56">
+            <h2 className="text-xl font-extrabold leading-8 text-foreground md:text-2xl">{title}</h2>
+            {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+          </div>
+          {action && <div className="shrink-0">{action}</div>}
+        </div>
+        {children}
+      </div>
+    </MotionSection>
   );
 }
 
@@ -225,6 +293,23 @@ export default function HomeView() {
 
   const hasMaterials = useMemo(() => data.categories.some((c) => c.type === "material"), [data.categories]);
 
+  // Continuous editorial numbering — conditional sections never leave gaps.
+  const sectionNo = useMemo(() => {
+    const map: Record<string, number> = {};
+    let i = 0;
+    const add = (k: string) => { map[k] = ++i; };
+    add("journey");
+    add("taxonomy");
+    add("services");
+    if (hasMaterials) add("materials");
+    add("tools");
+    add("pros");
+    if (data.recentProjects.length > 0) add("projects");
+    add("trust");
+    if (data.recentPosts.length > 0) add("posts");
+    return map;
+  }, [hasMaterials, data.recentProjects.length, data.recentPosts.length]);
+
   return (
     <>
       <JsonLd
@@ -249,357 +334,369 @@ export default function HomeView() {
         ]}
       />
 
-      {/* ------------------------------- Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <Image
-            src="/images/hero.jpg"
-            alt="کارگاه ساختمانی در تکاب — خدمات ساختمانی همیارساختمان"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-l from-hero-from/95 via-hero-via/90 to-hero-to/75" />
-          <div className="absolute inset-0 bg-grid-light" aria-hidden />
-        </div>
-        <div className="relative mx-auto flex min-h-[560px] max-w-7xl flex-col justify-center px-4 py-16 md:min-h-[640px] md:py-28">
-          <span className="inline-flex w-fit items-center gap-1.5 self-start rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-amber-300 backdrop-blur">
-            <BadgeCheck className="h-4 w-4" aria-hidden />
-            سوپر پلتفرم یکپارچه ساختمان — تکاب و آذربایجان غربی
-          </span>
-          <h1 className="mt-5 text-3xl font-extrabold leading-[1.5] text-white md:text-5xl">
-            {renderHeroTitle(heroTitle)}
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-8 text-slate-200/90 md:text-lg">{heroSubtitle}</p>
+      {/* ------------------------------- Hero (editorial, Datum Grid) */}
+      <section className="relative overflow-hidden border-b border-hairline">
+        <div className="absolute inset-0 bg-datum-grid opacity-60" aria-hidden />
+        <div className="relative mx-auto max-w-7xl px-4 py-14 md:py-20">
+          <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <div>
+              <p className="datum-point w-fit text-xs font-bold text-muted-foreground">
+                پلتفرم خدمات و مصالح ساختمان — تکاب و آذربایجان غربی
+              </p>
+              <h1 className="mt-4 text-4xl font-black leading-[1.4] text-foreground md:text-6xl md:leading-[1.35]">
+                {renderHeroTitle(heroTitle)}
+              </h1>
+              <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground md:text-lg md:leading-9">
+                {heroSubtitle}
+              </p>
 
-          {/* Combined search — 5-level cascading category picker */}
-          <div className="mt-8 max-w-3xl rounded-2xl bg-white/95 p-4 shadow-soft-lg backdrop-blur md:p-5">
-            <CategoryCascader idPrefix="home" value={catSlug} onChange={(slug) => setCatSlug(slug)} />
-            <p className="mt-2.5 text-xs text-muted-foreground">از بخش تا تخصص — دقیق‌ترین دسته‌بندی ساختمان</p>
-            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Select value={citySlug} onValueChange={setCitySlug}>
-                <SelectTrigger className="w-full bg-white sm:w-48" aria-label="انتخاب شهر">
-                  <SelectValue placeholder="شهر" />
-                </SelectTrigger>
-                <SelectContent>
-                  {data.cities.map((c) => (
-                    <SelectItem key={c.id} value={c.slug}>{c.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button
-                onClick={doSearch}
-                className="h-auto flex-1 rounded-xl px-6 py-3 text-base font-bold shadow-cta has-[>svg]:px-6 sm:flex-none"
-              >
-                <Search className="size-4" aria-hidden />
-                جستجو در ۵ سطح دسته‌بندی
-              </Button>
-            </div>
-          </div>
-
-          {/* Trust chips */}
-          <div className="mt-4 flex max-w-3xl flex-wrap gap-2">
-            {TRUST_CHIPS.map((chip) => (
-              <span
-                key={chip.label}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur"
-              >
-                <chip.icon className="h-3.5 w-3.5 text-amber-300" aria-hidden />
-                {chip.label}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------- Stats strip (overlapping card) */}
-      <section className="bg-transparent py-6">
-        <div className="mx-auto max-w-7xl px-4">
-          <div className="relative z-10 -mt-10 rounded-2xl border bg-card p-6 shadow-soft-lg md:-mt-12">
-            <div className="grid grid-cols-3 divide-x">
-              <StatCounter
-                icon={<Users className="h-5 w-5" aria-hidden />}
-                value={data.stats.prosCount}
-                label="متخصص تأییدشده"
-                suffix="+"
-              />
-              <StatCounter
-                icon={<BriefcaseBusiness className="h-5 w-5" aria-hidden />}
-                value={data.stats.leadsCount}
-                label="درخواست ثبت‌شده"
-                suffix="+"
-              />
-              <StatCounter
-                icon={<MapPin className="h-5 w-5" aria-hidden />}
-                value={data.stats.citiesCount}
-                label="شهر تحت پوشش"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------- How it works */}
-      <MotionSection className="py-12 md:py-14" delay={0}>
-        <div className="mx-auto max-w-7xl px-4">
-          <SectionHeading
-            eyebrow="سه قدم ساده"
-            title="چطور کار می‌کند؟"
-            subtitle="از جستجو تا انجام کار، شفاف و با کد پیگیری"
-          />
-          <div className="relative">
-            <div aria-hidden className="absolute inset-x-16 top-[42px] hidden border-t-2 border-dashed border-primary/25 md:block" />
-            <div className="relative grid gap-5 md:grid-cols-3">
-              {HOW_STEPS.map((s) => (
-                <article key={s.title} className="card-lift rounded-2xl border bg-card p-6 shadow-soft">
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-extrabold text-primary-foreground">
-                      {s.n}
-                    </span>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-primary">
-                      <s.icon className="h-5 w-5" aria-hidden />
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-bold text-foreground">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">{s.desc}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </div>
-      </MotionSection>
-
-      {/* ------------------------------- Taxonomy showcase */}
-      <MotionSection className="py-12 md:py-14" delay={0.05}>
-        <div className="mx-auto max-w-7xl px-4">
-          <div className="rounded-3xl bg-secondary/50 px-6 py-10">
-            <SectionHeading
-              eyebrow="معماری دسته‌بندی"
-              title="۵ سطح؛ از بخش تا تخصص"
-              subtitle="دقیق‌ترین ساختار دسته‌بندی حوزه ساختمان در ایران"
-            />
-            <div className="flex flex-col gap-2 md:flex-row md:items-stretch">
-              {LEVELS.map((lv, i) => {
-                const node = demoChain?.chain[lv - 1] ?? null;
-                const step = node && demoChain ? (
-                  <Link
-                    href={categoryHref(node, { idx: demoChain.idx })}
-                    className="card-lift flex min-w-0 flex-1 flex-col items-start gap-1.5 rounded-2xl border bg-card p-4 shadow-soft hover:border-primary/40"
+              {/* Combined search — 5-level cascading category picker */}
+              <div className="mt-8 max-w-3xl rounded-2xl border bg-card p-4 shadow-soft-lg md:p-5">
+                <CategoryCascader idPrefix="home" value={catSlug} onChange={(slug) => setCatSlug(slug)} />
+                <p className="mt-2.5 text-xs text-muted-foreground">از بخش تا تخصص — دقیق‌ترین دسته‌بندی ساختمان</p>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <Select value={citySlug} onValueChange={setCitySlug}>
+                    <SelectTrigger className="w-full bg-background sm:w-48" aria-label="انتخاب شهر">
+                      <SelectValue placeholder="شهر" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {data.cities.map((c) => (
+                        <SelectItem key={c.id} value={c.slug}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    onClick={doSearch}
+                    className="h-auto flex-1 rounded-xl px-6 py-3 text-base font-bold shadow-cta has-[>svg]:px-6 sm:flex-none"
                   >
-                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${LEVEL_CHIP[lv] ?? "bg-muted"}`}>
-                      سطح {toFa(lv)}
-                    </span>
-                    <span className="font-bold leading-6 text-foreground">{node.name}</span>
-                    <span className="text-xs text-muted-foreground">{LEVEL_LABELS_FA[lv]}</span>
-                  </Link>
-                ) : (
-                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 rounded-2xl border border-dashed bg-card/60 p-4">
-                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${LEVEL_CHIP[lv] ?? "bg-muted"}`}>
-                      سطح {toFa(lv)}
-                    </span>
-                    <span className="font-bold leading-6 text-muted-foreground">{LEVEL_LABELS_FA[lv]}</span>
-                  </div>
-                );
-                return (
-                  <Fragment key={lv}>
-                    {i > 0 && (
-                      <ChevronDown className="h-5 w-5 shrink-0 self-center text-muted-foreground/50 md:hidden" aria-hidden />
-                    )}
-                    {step}
-                    {i < LEVELS.length - 1 && (
-                      <ChevronLeft className="hidden h-5 w-5 shrink-0 self-center text-muted-foreground/50 md:block" aria-hidden />
-                    )}
-                  </Fragment>
-                );
-              })}
-            </div>
-            <p className="mt-6 text-center text-sm font-medium text-muted-foreground">هر سطح دقیق‌تر، جستجوی دقیق‌تر</p>
-          </div>
-        </div>
-      </MotionSection>
+                    <Search className="size-4" aria-hidden />
+                    جستجو در ۵ سطح دسته‌بندی
+                  </Button>
+                </div>
+              </div>
 
-      {/* ------------------------------- Smart tools */}
-      <MotionSection className="py-12 md:py-14" delay={0.05}>
-        <div className="mx-auto max-w-7xl px-4">
-          <SectionHeading
-            eyebrow="ابزارهای هوشمند"
-            title="قبل از خرید، محاسبه کنید"
-            subtitle="برآورد مصالح و هزینه پروژه با ماشین‌حساب‌های تخصصی ساختمان — رایگان و بدون ثبت‌نام"
-          />
-          <div className="grid gap-5 md:grid-cols-2">
-            <Link
-              href="/calculators"
-              className="card-lift group flex items-center gap-4 rounded-2xl border bg-card p-6 shadow-soft transition-colors hover:border-primary/40"
+              {/* Trust chips */}
+              <div className="mt-5 flex max-w-3xl flex-wrap gap-2">
+                {TRUST_CHIPS.map((chip) => (
+                  <span
+                    key={chip.label}
+                    className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground"
+                  >
+                    <chip.icon className="h-3.5 w-3.5 text-primary" aria-hidden />
+                    {chip.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Drawing title block — کادر مشخصات */}
+            <aside
+              className="overflow-hidden rounded-2xl border bg-card shadow-soft-lg lg:sticky lg:top-24"
+              aria-label="کادر مشخصات پلتفرم"
             >
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
-                <Calculator className="h-7 w-7" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <h3 className="font-extrabold text-foreground transition-colors group-hover:text-primary">
-                  ماشین‌حساب‌های ساختمانی
-                </h3>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  بتن، آجر، کاشی، رنگ، میلگرد، گچ، ایزوگام و کفسازی — برآورد دقیق مصالح پیش از خرید
+              <div className="border-b border-hairline bg-secondary/60 px-5 py-3">
+                <p className="text-xs font-bold text-secondary-foreground">کادر مشخصات</p>
+                <p className="mt-0.5 text-[11px] font-medium text-muted-foreground" dir="ltr">
+                  PLATE · TARAZ · fa-IR
                 </p>
               </div>
-              <ArrowLeft className="ms-auto h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-1 group-hover:text-primary" aria-hidden />
-            </Link>
-            <Link
-              href="/estimator"
-              className="card-lift group flex items-center gap-4 rounded-2xl border bg-card p-6 shadow-soft transition-colors hover:border-primary/40"
-            >
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
-                <Banknote className="h-7 w-7" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <h3 className="font-extrabold text-foreground transition-colors group-hover:text-primary">
-                  برآوردگر هزینه ساخت
-                </h3>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  هزینه هر مرحله از پی‌ریزی تا محوطه‌سازی را برآورد کنید و استعلام قیمت از پیمانکار تأییدشده بگیرید
-                </p>
+              <div className="grid grid-cols-3 divide-x divide-hairline px-2 py-4">
+                <StatCounter value={data.stats.prosCount} label="متخصص تأییدشده" suffix="+" />
+                <StatCounter value={data.stats.leadsCount} label="درخواست ثبت‌شده" suffix="+" />
+                <StatCounter value={data.stats.citiesCount} label="شهر تحت پوشش" />
               </div>
-              <ArrowLeft className="ms-auto h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-1 group-hover:text-primary" aria-hidden />
-            </Link>
+              <ul className="divide-y divide-hairline border-t border-hairline">
+                {[
+                  ["ساختار دسته‌بندی", "۵ سطح"],
+                  ["تأیید متخصصان", "بررسی مدارک"],
+                  ["پیگیری درخواست", "کد شش‌رقمی"],
+                  ["هزینه ثبت درخواست", "رایگان"],
+                ].map(([k, v]) => (
+                  <li key={k} className="flex items-center justify-between gap-3 px-5 py-2.5 text-xs">
+                    <span className="text-muted-foreground">{k}</span>
+                    <span className="font-bold text-foreground">{v}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="relative bg-brand-deep px-5 py-4">
+                <div className="absolute inset-0 bg-datum-grid-dark" aria-hidden />
+                <div className="relative flex items-center gap-2.5">
+                  <TarazPlate className="h-5 w-5" />
+                  <p className="text-xs font-bold leading-6 text-white">
+                    سوپر پلتفرم یکپارچه خدمات ساختمانی و مصالح
+                  </p>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
-      </MotionSection>
+      </section>
 
-      {/* ------------------------------- Service sectors */}
-      <MotionSection className="py-12 md:py-14" delay={0.1}>
-        <div className="mx-auto max-w-7xl px-4">
-          <SectionHeading
-            eyebrow="خدمات ساختمانی"
-            title="بخش‌های خدمات ساختمانی"
-            action={
-              <Link href="/services" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
-                نمای کامل ۵ سطحی
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-              </Link>
-            }
-          />
-          <SectorCards type="service" />
-        </div>
-      </MotionSection>
-
-      {/* ------------------------------- Material sectors */}
-      {hasMaterials && (
-        <MotionSection className="py-12 md:py-14" delay={0.05}>
-          <div className="mx-auto max-w-7xl px-4">
-            <SectionHeading
-              eyebrow="مصالح ساختمانی"
-              title="بخش‌های مصالح ساختمانی"
-              subtitle="فروشندگان تأییدشده با استعلام قیمت روز"
-              action={
-                <Link href="/materials" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
-                  همه مصالح
-                  <ArrowLeft className="h-4 w-4" aria-hidden />
-                </Link>
-              }
-            />
-            <SectorCards type="material" />
-          </div>
-        </MotionSection>
-      )}
-
-      {/* ------------------------------- Featured pros */}
-      <MotionSection className="py-12 md:py-14" delay={0.1}>
-        <div className="mx-auto max-w-7xl px-4">
-          <SectionHeading
-            eyebrow="منتخب"
-            title="متخصصان منتخب"
-            subtitle="بالاترین امتیاز از کارفرماهای واقعی"
-            action={
-              <Link href="/pros" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
-                همه متخصصان
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-              </Link>
-            }
-          />
-          {loading ? (
-            <CardSkeletonGrid count={6} />
-          ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {data.featuredPros.map((p) => (
-                <ProCard key={p.id} pro={p} />
-              ))}
-            </div>
-          )}
-        </div>
-      </MotionSection>
-
-      {/* ------------------------------- Recent projects */}
-      {data.recentProjects.length > 0 && (
-        <MotionSection className="py-12 md:py-14" delay={0.05}>
-          <div className="mx-auto max-w-7xl px-4">
-            <SectionHeading
-              title="نمونه‌کارهای اخیر"
-              subtitle="کیفیت اجرا را با چشم ببینید — قبل و بعد"
-              action={
-                <Link href="/projects" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
-                  همه نمونه‌کارها
-                  <ArrowLeft className="h-4 w-4" aria-hidden />
-                </Link>
-              }
-            />
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-              {data.recentProjects.map((p) => (
-                <ProjectCard key={p.id} project={p} />
-              ))}
-            </div>
-          </div>
-        </MotionSection>
-      )}
-
-      {/* ------------------------------- Trust */}
-      <MotionSection className="py-12 md:py-14" delay={0}>
-        <div className="mx-auto max-w-7xl px-4">
-          <SectionHeading title="چرا همیارساختمان؟" />
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {TRUST_CARDS.map((card) => (
-              <article key={card.title} className="card-lift rounded-2xl border bg-card p-6 shadow-soft">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-primary">
-                  <card.icon className="h-6 w-6" aria-hidden />
+      {/* ------------------------------- 01 · Journey map (8 stages) */}
+      <DatumSection
+        index={sectionNo.journey}
+        title="نقشه سفر — هشت ایستگاه تا تحویل"
+        subtitle="هر ایستگاه یک ابزار واقعی در همیارساختمان دارد؛ ثبت درخواست برای کارفرما رایگان است."
+      >
+        <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
+          <ul className="divide-y divide-hairline">
+            {JOURNEY.map((st) => (
+              <li
+                key={st.n}
+                className="flex flex-col gap-3 p-5 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:gap-4"
+              >
+                <span aria-hidden className="w-10 shrink-0 text-xl font-black leading-9 text-foreground/20">
+                  {st.n}
                 </span>
-                <h3 className="mt-4 font-extrabold text-foreground">{card.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-muted-foreground">{card.desc}</p>
-              </article>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-bold text-foreground">{st.title}</h3>
+                    <span className="text-[11px] font-bold tracking-widest text-muted-foreground" dir="ltr">
+                      {st.en}
+                    </span>
+                    {st.soon ? (
+                      <span className="rounded-full border border-dashed px-2.5 py-0.5 text-[11px] font-bold text-muted-foreground">
+                        به‌زودی
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-bold text-secondary-foreground">
+                        <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+                        فعال
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-sm leading-7 text-muted-foreground">{st.desc}</p>
+                </div>
+                {st.href && st.cta && (
+                  <Link
+                    href={st.href}
+                    className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                    ariaLabel={`${st.title} — ${st.cta}`}
+                  >
+                    {st.cta}
+                    <ArrowLeft className="h-4 w-4" aria-hidden />
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </DatumSection>
+
+      {/* ------------------------------- 02 · Taxonomy showcase */}
+      <DatumSection
+        index={sectionNo.taxonomy}
+        title="۵ سطح؛ از بخش تا تخصص"
+        subtitle="دقیق‌ترین ساختار دسته‌بندی حوزه ساختمان در ایران"
+        delay={0.05}
+        className="py-4 md:py-6"
+      >
+        <div className="rounded-3xl bg-secondary/50 px-6 py-10">
+          <div className="flex flex-col gap-2 md:flex-row md:items-stretch">
+            {LEVELS.map((lv, i) => {
+              const node = demoChain?.chain[lv - 1] ?? null;
+              const step = node && demoChain ? (
+                <Link
+                  href={categoryHref(node, { idx: demoChain.idx })}
+                  className="card-lift flex min-w-0 flex-1 flex-col items-start gap-1.5 rounded-2xl border bg-card p-4 shadow-soft hover:border-primary/40"
+                >
+                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${LEVEL_CHIP[lv] ?? "bg-muted"}`}>
+                    سطح {toFa(lv)}
+                  </span>
+                  <span className="font-bold leading-6 text-foreground">{node.name}</span>
+                  <span className="text-xs text-muted-foreground">{LEVEL_LABELS_FA[lv]}</span>
+                </Link>
+              ) : (
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 rounded-2xl border border-dashed bg-card/60 p-4">
+                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${LEVEL_CHIP[lv] ?? "bg-muted"}`}>
+                    سطح {toFa(lv)}
+                  </span>
+                  <span className="font-bold leading-6 text-muted-foreground">{LEVEL_LABELS_FA[lv]}</span>
+                </div>
+              );
+              return (
+                <Fragment key={lv}>
+                  {i > 0 && (
+                    <ChevronDown className="h-5 w-5 shrink-0 self-center text-muted-foreground/50 md:hidden" aria-hidden />
+                  )}
+                  {step}
+                  {i < LEVELS.length - 1 && (
+                    <ChevronLeft className="hidden h-5 w-5 shrink-0 self-center text-muted-foreground/50 md:block" aria-hidden />
+                  )}
+                </Fragment>
+              );
+            })}
+          </div>
+          <p className="mt-6 text-center text-sm font-medium text-muted-foreground">هر سطح دقیق‌تر، جستجوی دقیق‌تر</p>
+        </div>
+      </DatumSection>
+
+      {/* ------------------------------- 03 · Service sectors */}
+      <DatumSection
+        index={sectionNo.services}
+        title="بخش‌های خدمات ساختمانی"
+        delay={0.1}
+        action={
+          <Link href="/services" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
+            نمای کامل ۵ سطحی
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+          </Link>
+        }
+      >
+        <SectorCards type="service" />
+      </DatumSection>
+
+      {/* ------------------------------- 04 · Material sectors */}
+      {hasMaterials && (
+        <DatumSection
+          index={sectionNo.materials}
+          title="بخش‌های مصالح ساختمانی"
+          subtitle="فروشندگان تأییدشده با استعلام قیمت روز"
+          delay={0.05}
+          action={
+            <Link href="/materials" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
+              همه مصالح
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+            </Link>
+          }
+        >
+          <SectorCards type="material" />
+        </DatumSection>
+      )}
+
+      {/* ------------------------------- 05 · Smart tools (PLAN stage) */}
+      <DatumSection
+        index={sectionNo.tools}
+        title="پیش از خرید، محاسبه کنید"
+        subtitle="برآورد مصالح و هزینه پروژه با ماشین‌حساب‌های تخصصی ساختمان — رایگان و بدون ثبت‌نام"
+        delay={0.05}
+      >
+        <div className="grid gap-5 md:grid-cols-2">
+          <Link
+            href="/calculators"
+            className="card-lift group flex items-center gap-4 rounded-2xl border bg-card p-6 shadow-soft transition-colors hover:border-primary/40"
+          >
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
+              <Calculator className="h-7 w-7" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <h3 className="font-extrabold text-foreground transition-colors group-hover:text-primary">
+                ماشین‌حساب‌های ساختمانی
+              </h3>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                بتن، آجر، کاشی، رنگ، میلگرد، گچ، ایزوگام و کفسازی — برآورد دقیق مصالح پیش از خرید
+              </p>
+            </div>
+            <ArrowLeft className="ms-auto h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-1 group-hover:text-primary" aria-hidden />
+          </Link>
+          <Link
+            href="/estimator"
+            className="card-lift group flex items-center gap-4 rounded-2xl border bg-card p-6 shadow-soft transition-colors hover:border-primary/40"
+          >
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
+              <Banknote className="h-7 w-7" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <h3 className="font-extrabold text-foreground transition-colors group-hover:text-primary">
+                برآوردگر هزینه ساخت
+              </h3>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                هزینه هر مرحله از پی‌ریزی تا محوطه‌سازی را برآورد کنید و استعلام قیمت از پیمانکار تأییدشده بگیرید
+              </p>
+            </div>
+            <ArrowLeft className="ms-auto h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-1 group-hover:text-primary" aria-hidden />
+          </Link>
+        </div>
+      </DatumSection>
+
+      {/* ------------------------------- 06 · Featured pros */}
+      <DatumSection
+        index={sectionNo.pros}
+        title="متخصصان منتخب"
+        subtitle="بالاترین امتیاز از کارفرماهای واقعی"
+        delay={0.1}
+        action={
+          <Link href="/pros" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
+            همه متخصصان
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+          </Link>
+        }
+      >
+        {loading ? (
+          <CardSkeletonGrid count={6} />
+        ) : (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {data.featuredPros.map((p) => (
+              <ProCard key={p.id} pro={p} />
             ))}
           </div>
-        </div>
-      </MotionSection>
+        )}
+      </DatumSection>
 
-      {/* ------------------------------- Recent posts */}
-      {data.recentPosts.length > 0 && (
-        <MotionSection className="py-12 md:py-14" delay={0.05}>
-          <div className="mx-auto max-w-7xl px-4">
-            <SectionHeading
-              title="آخرین مقالات"
-              subtitle="راهنماها و نکات ساختمانی به زبان ساده"
-              action={
-                <Link href="/blog" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
-                  همه مقالات
-                  <ArrowLeft className="h-4 w-4" aria-hidden />
-                </Link>
-              }
-            />
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-              {data.recentPosts.map((p) => (
-                <PostCard key={p.slug} post={p} />
-              ))}
-            </div>
+      {/* ------------------------------- 07 · Recent projects */}
+      {data.recentProjects.length > 0 && (
+        <DatumSection
+          index={sectionNo.projects}
+          title="نمونه‌کارهای اخیر"
+          subtitle="کیفیت اجرا را با چشم ببینید — قبل و بعد"
+          delay={0.05}
+          action={
+            <Link href="/projects" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
+              همه نمونه‌کارها
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+            </Link>
+          }
+        >
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {data.recentProjects.map((p) => (
+              <ProjectCard key={p.id} project={p} />
+            ))}
           </div>
-        </MotionSection>
+        </DatumSection>
+      )}
+
+      {/* ------------------------------- 08 · Trust */}
+      <DatumSection index={sectionNo.trust} title="چرا همیارساختمان؟" delay={0}>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {TRUST_CARDS.map((card) => (
+            <article key={card.title} className="card-lift rounded-2xl border bg-card p-6 shadow-soft">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-primary">
+                <card.icon className="h-6 w-6" aria-hidden />
+              </span>
+              <h3 className="mt-4 font-extrabold text-foreground">{card.title}</h3>
+              <p className="mt-2 text-sm leading-7 text-muted-foreground">{card.desc}</p>
+            </article>
+          ))}
+        </div>
+      </DatumSection>
+
+      {/* ------------------------------- 09 · Recent posts */}
+      {data.recentPosts.length > 0 && (
+        <DatumSection
+          index={sectionNo.posts}
+          title="آخرین مقالات"
+          subtitle="راهنماها و نکات ساختمانی به زبان ساده"
+          delay={0.05}
+          action={
+            <Link href="/blog" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
+              همه مقالات
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+            </Link>
+          }
+        >
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {data.recentPosts.map((p) => (
+              <PostCard key={p.slug} post={p} />
+            ))}
+          </div>
+        </DatumSection>
       )}
 
       {/* ------------------------------- Final CTA */}
-      <section className="pb-16">
+      <section className="pb-16 pt-2">
         <div className="mx-auto max-w-7xl px-4">
-          <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-12 shadow-soft-lg">
-            <div className="absolute inset-0 bg-grid-light" aria-hidden />
-            <div aria-hidden className="absolute -left-16 -top-24 h-64 w-64 rounded-full bg-accent/25 blur-3xl" />
-            <div aria-hidden className="absolute -bottom-24 -right-10 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
+          <div className="relative overflow-hidden rounded-3xl bg-brand-deep px-6 py-12 shadow-soft-lg">
+            <div className="absolute inset-0 bg-datum-grid-dark" aria-hidden />
             <div className="relative flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-start">
               <div>
                 <h2 className="text-2xl font-extrabold text-white md:text-3xl">متخصص ساختمانی هستید؟</h2>

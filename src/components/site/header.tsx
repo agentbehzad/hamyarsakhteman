@@ -29,14 +29,18 @@ const PANELS = [
   { type: "material" as const, href: "/materials", label: "مصالح" },
 ];
 
-const FLAT_NAV = [
+// Wave 3 t1 incident: at lg (1024–1279) the full nav + actions overflowed the
+// sticky bar by ~224px (caught by the new 6-viewport sweep). Secondary links
+// (blog/pricing/about) and the support phone now show from xl up; below xl
+// they remain reachable via the mobile sheet, command palette and footer.
+const FLAT_NAV: { href: string; label: string; xlOnly?: boolean }[] = [
   { href: "/pros", label: "متخصصان" },
   { href: "/market", label: "بازار مصالح" },
   { href: "/projects", label: "نمونه‌کارها" },
   { href: "/calculators", label: "ابزارها" },
-  { href: "/blog", label: "بلاگ" },
-  { href: "/pricing", label: "کمیسیون" },
-  { href: "/about", label: "درباره ما" },
+  { href: "/blog", label: "بلاگ", xlOnly: true },
+  { href: "/pricing", label: "کمیسیون", xlOnly: true },
+  { href: "/about", label: "درباره ما", xlOnly: true },
 ];
 
 function MegaPanel({
@@ -251,6 +255,8 @@ export function Header() {
               key={n.href}
               href={n.href}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                n.xlOnly ? "hidden xl:inline-flex " : ""
+              }${
                 isActive(n.href) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
@@ -278,7 +284,7 @@ export function Header() {
           {data.settings?.site_phone && (
             <a
               href={`tel:${data.settings.site_phone}`}
-              className="hidden items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-secondary md:flex"
+              className="hidden items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-secondary xl:flex"
               aria-label={`تماس با پشتیبانی ${data.settings.site_phone}`}
             >
               <Phone className="h-4 w-4" aria-hidden />

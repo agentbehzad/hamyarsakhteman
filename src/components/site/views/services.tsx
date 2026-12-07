@@ -392,7 +392,16 @@ export function CategoryTreePage({
     return map;
   }, [parsed]);
 
-  if (loading) return <Spinner />;
+  // Loading shell keeps the document at least viewport-tall so the sticky
+  // footer never starts in view — the Spinner→content swap must not drag the
+  // footer through the viewport (CLS fix: 1.45 → ~0).
+  if (loading) {
+    return (
+      <div className="min-h-screen" aria-busy="true">
+        <Spinner />
+      </div>
+    );
+  }
   if (!parsed || !cat || !parsed.resolvedAll) {
     return <EmptyState title="دسته یافت نشد" description="آدرس واردشده معتبر نیست یا دسته حذف شده است." />;
   }

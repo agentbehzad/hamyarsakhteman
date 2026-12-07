@@ -8,7 +8,7 @@ import {
 import { PostCard } from "@/components/site/cards";
 import { useFetch } from "@/components/site/use-fetch";
 import { formatJalali } from "@/lib/jalali";
-import Link from "@/lib/router";
+import Link, { useRoute } from "@/lib/router";
 import type { PostCardData } from "@/lib/types";
 
 type FullPost = PostCardData & {
@@ -19,7 +19,13 @@ type FullPost = PostCardData & {
 };
 
 export function BlogList() {
-  const { data, loading } = useFetch<{ items: PostCardData[] }>("/api/posts");
+  // Wave 2 t2: ?q deep-link filter — palette "see all in blog" and manual
+  // links land here; the term is shown with a clear affordance.
+  const route = useRoute();
+  const q = route.query.get("q")?.trim() ?? "";
+  const { data, loading } = useFetch<{ items: PostCardData[] }>(
+    q ? `/api/posts?q=${encodeURIComponent(q)}` : "/api/posts",
+  );
   const categories = Array.from(new Set(data?.items.map((p) => p.category) ?? []));
 
   return (
@@ -32,6 +38,21 @@ export function BlogList() {
           راهنماها، هزینه‌ها و قوانین ساختمانی به زبان ساده؛ برای تصمیم‌های مطمئن‌تر.
         </p>
       </header>
+
+      {q && (
+        <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border bg-secondary px-4 py-3">
+          <p className="text-sm text-secondary-foreground">
+            نتایج جستجو برای <strong>«{q}»</strong>
+          </p>
+          <Link
+            href="/blog"
+            className="shrink-0 rounded-lg border bg-card px-3 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
+            ariaLabel="پاک کردن جستجو"
+          >
+            پاک کردن
+          </Link>
+        </div>
+      )}
 
       {categories.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-2">
@@ -56,7 +77,10 @@ export function BlogList() {
           ))}
         </div>
       ) : (
-        <EmptyState title="هنوز مقاله‌ای منتشر نشده است" />
+        <EmptyState
+          title={q ? "نتیجه‌ای برای این جستجو یافت نشد" : "هنوز مقاله‌ای منتشر نشده است"}
+          description={q ? "عبارت کوتاه‌تری را امتحان کنید یا از پالت جستجو (Ctrl+K) عبارت دیگری بجویید." : undefined}
+        />
       )}
     </div>
   );

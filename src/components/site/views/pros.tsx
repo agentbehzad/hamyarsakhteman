@@ -7,6 +7,8 @@ import { ProCard } from "@/components/site/cards";
 import { useBootstrap } from "@/components/site/bootstrap-context";
 import { useFetch } from "@/components/site/use-fetch";
 import { CategoryCascader } from "@/components/site/category-cascader";
+import { CitySelect } from "@/components/site/city-select";
+import { FilterTabs } from "@/components/site/filter-tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -16,7 +18,7 @@ import type { ProCardData } from "@/lib/types";
 
 export default function ProsList() {
   const route = useRoute();
-  const { data: bootstrap, loading: bootLoading } = useBootstrap();
+  const { loading: bootLoading } = useBootstrap();
 
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("all");
@@ -86,35 +88,34 @@ export default function ProsList() {
         </p>
       </header>
 
-      {/* Filters */}
+      {/* Filters — type as a visible segmented control (Wave 2 t2 FilterTabs
+          pattern): the available choices read at a glance instead of hiding
+          behind a dropdown. City adopts the shared CitySelect pattern. */}
       <div className="rounded-xl border bg-card p-4 shadow-sm">
-        <div className="mb-3 flex items-center gap-2 text-sm font-bold text-muted-foreground">
-          <SlidersHorizontal className="h-4 w-4" aria-hidden />
-          فیلترها
-        </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="f-type">نوع</label>
-            <Select value={type} onValueChange={(v) => { setType(v); setPage(1); }}>
-              <SelectTrigger id="f-type" className="w-full"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">همه</SelectItem>
-                <SelectItem value="service">خدمات</SelectItem>
-                <SelectItem value="material">مصالح</SelectItem>
-              </SelectContent>
-            </Select>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
+            <SlidersHorizontal className="h-4 w-4" aria-hidden />
+            فیلترها
           </div>
+          <FilterTabs
+            value={type}
+            onValueChange={(v) => { setType(v); setPage(1); }}
+            options={[
+              { value: "all", label: "همه" },
+              { value: "service", label: "خدمات" },
+              { value: "material", label: "مصالح" },
+            ]}
+            ariaLabel="نوع متخصص"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="f-city">شهر</label>
-            <Select value={city} onValueChange={(v) => { setCity(v); setPage(1); }}>
-              <SelectTrigger id="f-city" className="w-full"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">همه شهرها</SelectItem>
-                {bootstrap.cities.map((c) => (
-                  <SelectItem key={c.id} value={c.slug}>{c.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <CitySelect
+              id="f-city"
+              value={city}
+              onValueChange={(v) => { setCity(v); setPage(1); }}
+            />
           </div>
           <div>
             <label className="mb-1.5 block text-xs font-medium text-muted-foreground" htmlFor="f-rating">حداقل امتیاز</label>

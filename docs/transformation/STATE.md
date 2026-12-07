@@ -6,7 +6,8 @@
 ## Current position
 
 - **Phase**: BUILD (OMEGA ∞ v2 Transformation Master Prompt)
-- **Wave**: 2 complete (2026-12-07) — Wave 3 next (homepage rebuild, services, explore)
+- **Wave**: 3 tranche 1 complete (2026-12-07) — t2 next (services hub +
+  explore/category pages)
 - **Branch**: `transform/omega-v2` (created from `main`)
 - **Base commit SHA**: `ca409917dda87e8adc691c82c2e464f531ccd97a`
 - **Remote head after Wave 1**: `824664c79f27ac129c64575f66507865188146cd`
@@ -19,6 +20,10 @@
   (2026-12-07) — **17/17 t2 files blob-converged** with local HEAD
   `a5f10ba` (see `evidence/wave-2.md` t2 convergence table). Docs closeout
   commits follow this head (STATE/evidence/decisions).
+- **Remote head after Wave 3 t1**: `95821dd7042e4bf1d7b3cc8c662441db210aa4d8`
+  (2026-12-07) — **2/2 t1 code files blob-converged**
+  (`home.tsx` `7a4e90c4`, `header.tsx` `f8ae7b0a` — see
+  `evidence/wave-3.md` convergence table). Docs closeout commits follow.
 - **Repo**: `agentbehzad/hamyarsakhteman` (private)
 - **Local mirror**: `/home/z/my-project`, branch `main`, byte-converged with remote
   (verified 2026-12-06 via blob-SHA probes: `docs/` 11/11, `src/lib/` 18/18,
@@ -56,12 +61,24 @@
   browser flows verified (live search, deep links, tabs, 375/1440 overflow
   0, footer, mobile palette entry); 17/17 files blob-converged.
   See `docs/transformation/evidence/wave-2.md` (t2 section).
+- Wave 3 tranche 1 (2026-12-07): **homepage rebuild** (fate matrix: home =
+  Rebuild) — editorial paper hero on the Datum Grid (photo removed, H1 = LCP
+  element), 8-stage journey map (DISCOVER…COMPLETE; COMPARE honestly
+  «به‌زودی» Tier 2) replacing the 3-step cards, stats moved into a drawing
+  title-block (کادر مشخصات), numbered `DatumSection` headers (amber plate +
+  hairline, D-007), final CTA on `bg-brand-deep` + datum-grid-dark. Gate
+  upgraded to a 6-viewport sweep (375/430/768/1024/1280/1440/1920) → caught
+  a pre-existing 224px header overflow at 1024–1279, fixed (secondary nav
+  links + phone `xl`-only; still reachable via sheet/palette/footer). All
+  gates green; flows verified (journey CTA, hero search →
+  `#/services/abnie?city=takab`, footer sticky, dark mode, console clean);
+  2/2 files blob-converged. See `docs/transformation/evidence/wave-3.md`.
 
 ## In progress
 
-- None (Wave 2 fully closed). Wave 3 planning next: homepage rebuild
-  (DISCOVER), services hub rebuild, explore/category pages — per the
-  transformation plan's fate matrix (home = Rebuild editorial hero).
+- Wave 3 tranche 2 planning: services hub rebuild (`ServicesHub`),
+  explore/category tree pages (`CategoryTreePage`) — fate matrix:
+  services hub = Rebuild, category pages = Enhance.
 
 ## Blocked
 
@@ -90,14 +107,16 @@ See `docs/DESIGN_DECISIONS.md` (D-001 … D-010). Highlights:
 ## Known failures
 
 - Pre-existing: production build not runnable in sandbox (see Blocked).
-- New (introduced by this transformation): none as of Wave 0.
+- New (introduced by this transformation): none as of Wave 3 t1 (the
+  header lg-overflow was pre-existing, caught and fixed in t1).
 
 ## Next three actions
 
-1. Wave 3 tranche 1: homepage rebuild (DISCOVER stage) — editorial hero on
-   TARAZ tokens, services preview, stats, journey CTAs; per the fate matrix
-   (home = Rebuild).
-2. Wave 3 gate: tsc + eslint + contrast + agent-browser (375/1440, keyboard,
-   overflow 0) per tranche.
-3. Commit, push via MCP, probe SHAs, update this file, Persian report; then
-   Wave 3 tranche 2 (services hub + explore/category pages).
+1. Wave 3 tranche 2: services hub rebuild (`ServicesHub`) — editorial hub
+   on TARAZ tokens per the fate matrix; explore/category tree pages
+   (`CategoryTreePage`) enhancement (breadcrumbs, datum rails).
+2. Wave 3 t2 gate: tsc + eslint + contrast + 6-viewport browser sweep
+   (overflow 0 everywhere) + keyboard/AT spot checks per tranche.
+3. Commit, push via MCP, probe SHAs, update this file, Persian report;
+   then Wave 3 closeout: Lighthouse headless probe (LCP/CLS/INP) for the
+   rebuilt surfaces.

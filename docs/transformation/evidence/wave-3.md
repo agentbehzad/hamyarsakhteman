@@ -185,3 +185,62 @@ byte-identical local ↔ remote:
   `opacity-0` areas — measurement of flows done via DOM/eval, not screenshot.
 - Keyboard walk was spot-checked (native anchors, Radix accordion) — a full
   axe audit remains a later-wave task.
+
+---
+
+# Wave 3 closeout — Lighthouse headless probe (2026-12-07)
+
+Method: `bunx lighthouse` 13.7.0, `--only-categories=performance`,
+Playwright chromium (`CHROME_PATH`), headless, against the dev server (:3000).
+**Environment caveat (truth ledger):** the sandbox cannot run `next build`
+(see STATE Blocked) — all numbers are **dev-mode lab numbers**. LCP/CLS are
+directionally meaningful (layout/timing, not bundle-size bound); **TBT is
+strongly inflated by dev bundles** (unminified, on-demand compile, React dev
+warnings) — it is the lab proxy for INP; the production INP/LCP verdict must
+wait for the approval-gated deploy.
+
+| Route | LCP (≤2.5s) | CLS (≤0.1) | TBT (lab, dev-inflated) | Perf score |
+|---|---|---|---|---|
+| `#/` (home rebuild) | **1.1 s** ✓ | **0.042** ✓ | 3,650 ms ✗* | 0.70 |
+| `#/services` (hub rebuild) | **1.8 s** ✓ | **0** ✓ | 1,880 ms ✗* | 0.70 |
+| `#/materials` (hub rebuild) | **1.7 s** ✓ | **0** ✓ | 1,710 ms ✗* | 0.71 |
+| `#/services/abnie` (category) | 1.3 s ✓ | **1.453 ✗ → caught** | 2,870 ms ✗* | 0.44 |
+
+(\*) TBT dev-mode inflation documented; not a release verdict.
+
+## CLS incident caught & fixed (closeout gate did its job)
+
+- `layout-shifts` audit: both big shifts (0.727 × 2) on `footer.mt-auto` —
+  the category page's bare-`Spinner` loading early-return rendered a very
+  short document, footer sat **in view**, then the Spinner→content swap
+  dragged the footer down; the later pros-skeleton→grid shrink pulled it
+  back up through the viewport.
+- **Fix** (`services.tsx`): loading shell is now viewport-tall
+  (`min-h-screen` wrapper with `aria-busy="true"` around `Spinner`), so the
+  footer never starts in view. Re-probe: **CLS 1.453 → 0**, score 0.44 →
+  0.69, LCP 1.7 s ✓.
+- Gates re-run after fix: tsc 0 errors, eslint clean, contrast 44/0/0 GATE
+  PASSED; browser: category + materials render, overflow 0 at 1440/375,
+  console clean.
+- Note: the same bare-`Spinner` early-return pattern exists in other views
+  (market/pros/dashboard) — to be aligned in their own waves; only the Wave 3
+  surfaces were in this tranche's scope.
+
+## Wave 3 final numbers (recorded)
+
+- LCP: all rebuilt surfaces ≤ 1.8 s (target ≤ 2.5 s) ✓
+- CLS: home 0.042, hubs 0, category 0 after fix ✓
+- TBT/INP: dev-lab only — production measurement deferred to the
+  approval-gated deploy (honest deferral, not a pass).
+- Raw JSON kept locally: `tool-results/lighthouse/{home,services-hub,
+  materials-hub,category,category-fixed}.json` (not pushed — dev-server
+  artifacts, machine noise on every reseed).
+
+## Closeout convergence (blob-SHA probes, 2026-12-07)
+
+Commit `4322c3ceb19a39c460e9d246192db98e6a688bbf` — 1/1 closeout code file
+byte-identical local ↔ remote (the CLS fix re-pushed `services.tsx`):
+
+| File | Blob SHA (local git hash-object = remote) |
+|---|---|
+| `src/components/site/views/services.tsx` | `2e0887d28abfabd584c0ab3c5a1ff21d6338b089` |

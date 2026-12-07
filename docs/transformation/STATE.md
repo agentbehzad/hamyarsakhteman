@@ -6,8 +6,9 @@
 ## Current position
 
 - **Phase**: BUILD (OMEGA ∞ v2 Transformation Master Prompt)
-- **Wave**: 3 complete (2026-12-07) — t1 home rebuild, t2 services hub +
-  category pages. Closeout next: Lighthouse headless probe (LCP/CLS/INP).
+- **Wave**: 3 complete + closeout done (2026-12-07) — Lighthouse probe
+  recorded (LCP/CLS green, TBT dev-lab only), category CLS incident caught
+  & fixed. Next: Wave 4 (pros directory rebuild).
 - **Branch**: `transform/omega-v2` (created from `main`)
 - **Base commit SHA**: `ca409917dda87e8adc691c82c2e464f531ccd97a`
 - **Remote head after Wave 1**: `824664c79f27ac129c64575f66507865188146cd`
@@ -29,6 +30,10 @@
   (`shared.tsx` `1d73ae3d`, `home.tsx` `733200c0`, `services.tsx`
   `5addaa7c` — see `evidence/wave-3.md` t2 convergence table). Local HEAD
   `36944d8`. Docs closeout commits follow.
+- **Remote head after Wave 3 closeout**: `4322c3ceb19a39c460e9d246192db98e6a688bbf`
+  (2026-12-07) — **1/1 closeout code file re-converged** (`services.tsx`
+  `2e0887d2` — CLS fix; see `evidence/wave-3.md` closeout section). Local
+  HEAD `581a35d`. Docs closeout commits follow.
 - **Repo**: `agentbehzad/hamyarsakhteman` (private)
 - **Local mirror**: `/home/z/my-project`, branch `main`, byte-converged with remote
   (verified 2026-12-06 via blob-SHA probes: `docs/` 11/11, `src/lib/` 18/18,
@@ -92,12 +97,21 @@
   1440/1920 × 5 routes); flows verified (hub→sector→level2→leaf→leaf+city,
   request deep link, dark mode, console clean); 3/3 files blob-converged.
   See `docs/transformation/evidence/wave-3.md` (t2 section).
+- Wave 3 closeout (2026-12-07): Lighthouse headless probe on the 4 rebuilt
+  surfaces — LCP 1.1–1.8 s (≤2.5 s) ✓, CLS 0.042/0/0 ✓, category page CLS
+  1.453 **caught & fixed** (loading shell `min-h-screen`; 1.453 → 0,
+  score 0.44 → 0.69); TBT is dev-mode-lab only (sandbox cannot run
+  `next build`) — production INP/LCP verdict deferred to the approval-gated
+  deploy. Gates re-run green after the fix; 1/1 file blob-converged.
+  See `docs/transformation/evidence/wave-3.md` (closeout section).
 
 ## In progress
 
-- Wave 3 closeout: Lighthouse headless probe (LCP/CLS/INP) for the rebuilt
-  surfaces (home, hubs, category pages). Then Wave 4 planning per the
-  transformation plan (pros directory rebuild is next on the fate matrix).
+- Wave 4 planning: pros directory rebuild (FIND stage, fate matrix:
+  pros = Rebuild) + pro-profile enhance — reuse CitySelect/FilterTabs,
+  datum rail language; also align the remaining bare-`Spinner` early
+  returns (market/pros/dashboard loading shells) to the viewport-tall
+  pattern from the Wave 3 CLS fix.
 
 ## Blocked
 
@@ -134,11 +148,10 @@ See `docs/DESIGN_DECISIONS.md` (D-001 … D-010). Highlights:
 
 ## Next three actions
 
-1. Wave 3 closeout: Lighthouse headless probe (LCP/CLS/INP) for home + hubs
-   + category pages; record numbers in evidence/wave-3.md closeout section.
-2. Wave 4 planning: pros directory rebuild (FIND stage, fate matrix:
-   pros = Rebuild) + pro-profile enhance — reuse CitySelect/FilterTabs,
-   datum rail language.
-3. Wave 4 gate: same per-tranche gates (tsc/lint/contrast/7-viewport sweep/
-   flows), then commit → MCP push → probe SHAs → update STATE → Persian
-   report.
+1. Wave 4 tranche 1: pros directory rebuild (`ProsView`) — editorial FIND
+   surface on TARAZ tokens: CitySelect + FilterTabs reuse, datum rails,
+   numbered sections, honest empty states.
+2. Wave 4 t1 gate: tsc + eslint + contrast + 7-viewport sweep + flows
+   (filter/city/category deep links, pagination, palette entry).
+3. Commit → MCP push → probe SHAs → update STATE → Persian report; keep the
+   loading-shell CLS pattern in scope for every touched view.

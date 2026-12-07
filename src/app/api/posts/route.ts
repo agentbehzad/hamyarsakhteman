@@ -29,8 +29,21 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    const q = sp.get("q")?.trim();
+
+    // D-010: demo-seeded rows never appear in production queries.
+    const demoFilter = process.env.NODE_ENV === "production" ? { isDemo: false } : {};
+    const where: Record<string, unknown> = { published: true, ...demoFilter };
+    if (q) {
+      where.OR = [
+        { title: { contains: q } },
+        { excerpt: { contains: q } },
+        { category: { contains: q } },
+      ];
+    }
+
     const items = await db.post.findMany({
-      where: { published: true },
+      where,
       orderBy: { publishedAt: "desc" },
     });
     return NextResponse.json({

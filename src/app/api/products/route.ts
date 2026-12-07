@@ -14,7 +14,9 @@ export async function GET(req: NextRequest) {
     const q = sp.get("q");
     const sort = sp.get("sort") || "newest"; // newest | price-asc | price-desc
 
-    const where: Record<string, unknown> = { isActive: true };
+    // D-010: demo-seeded rows never appear in production queries.
+    const demoFilter = process.env.NODE_ENV === "production" ? { isDemo: false } : {};
+    const where: Record<string, unknown> = { isActive: true, ...demoFilter };
     if (categorySlug) {
       const tx = await loadTaxonomy();
       const cat = tx.bySlug.get(categorySlug);

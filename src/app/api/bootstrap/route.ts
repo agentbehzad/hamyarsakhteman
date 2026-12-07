@@ -5,6 +5,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
+    // D-010: demo-seeded rows never appear in production queries.
+    const demoFilter = process.env.NODE_ENV === "production" ? { isDemo: false } : {};
     const [cities, categories, settingsRows, featuredPros, recentPosts, recentProjects, prosCount, leadsCount, categoryGroups] =
       await Promise.all([
         db.city.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
@@ -14,28 +16,28 @@ export async function GET() {
         }),
         db.setting.findMany(),
         db.pro.findMany({
-          where: { verified: true, isActive: true },
+          where: { verified: true, isActive: true, ...demoFilter },
           orderBy: [{ ratingAvg: "desc" }, { ratingCount: "desc" }],
           take: 6,
           include: { city: true, category: true },
         }),
         db.post.findMany({
-          where: { published: true },
+          where: { published: true, ...demoFilter },
           orderBy: { publishedAt: "desc" },
           take: 3,
         }),
         db.project.findMany({
-          where: { isPublished: true, pro: { verified: true, isActive: true } },
+          where: { isPublished: true, ...demoFilter, pro: { verified: true, isActive: true } },
           orderBy: { createdAt: "desc" },
           take: 3,
           include: { pro: true, city: true, category: true },
         }),
-        db.pro.count({ where: { verified: true, isActive: true } }),
+        db.pro.count({ where: { verified: true, isActive: true, ...demoFilter } }),
         db.lead.count(),
         // direct (non-rolled-up) pro count per category for subtree rollups
         db.pro.groupBy({
           by: ["categoryId"],
-          where: { verified: true, isActive: true },
+          where: { verified: true, isActive: true, ...demoFilter },
           _count: true,
         }),
       ]);

@@ -15,9 +15,12 @@ export async function GET(req: NextRequest) {
     const page = Math.max(1, Number(sp.get("page") || 1));
     const pageSize = 12;
 
+    // D-010: demo-seeded rows never appear in production queries.
+    const demoFilter = process.env.NODE_ENV === "production" ? { isDemo: false } : {};
     const where: Record<string, unknown> = {
       isActive: true,
       verified: true,
+      ...demoFilter,
     };
     if (type === "service" || type === "material") where.type = type;
     if (minRating > 0) where.ratingAvg = { gte: minRating };

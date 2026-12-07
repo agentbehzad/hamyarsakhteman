@@ -6,12 +6,15 @@
 ## Current position
 
 - **Phase**: BUILD (OMEGA ∞ v2 Transformation Master Prompt)
-- **Wave**: 1 complete (2026-12-06) — Wave 2 (core component families) next
+- **Wave**: 2 tranche 1 complete (2026-12-07) — tranche 2 next
 - **Branch**: `transform/omega-v2` (created from `main`)
 - **Base commit SHA**: `ca409917dda87e8adc691c82c2e464f531ccd97a`
 - **Remote head after Wave 1**: `824664c79f27ac129c64575f66507865188146cd`
   (2026-12-06) — 17/17 Wave 0+1 files blob-converged with local HEAD
   `28d3ba8` (see `evidence/wave-1.md` convergence table).
+- **Remote head after Wave 2 t1**: `c8be914baae7dec5bb50a95cca832adb900eaa1c`
+  (2026-12-07) — 3/3 t1 files blob-converged with local HEAD `52c5c5a`
+  (see `evidence/wave-2.md`).
 - **Repo**: `agentbehzad/hamyarsakhteman` (private)
 - **Local mirror**: `/home/z/my-project`, branch `main`, byte-converged with remote
   (verified 2026-12-06 via blob-SHA probes: `docs/` 11/11, `src/lib/` 18/18,
@@ -34,13 +37,17 @@
   header/footer; `#/design-system` showcase view wired; agent-browser checks
   green (0 overflow at 1440/375, RTL toggle verified, console clean).
   See `docs/transformation/evidence/wave-1.md`.
+- Wave 2 tranche 1 (2026-12-07): global command palette (Ctrl+K/Cmd+K) over
+  the hash-router — navigation/actions/account/internal groups, header
+  trigger, mobile-sheet entry, mega-menu Escape a11y; 375px overflow
+  regression caught by browser check and fixed; 3/3 files blob-converged.
+  See `docs/transformation/evidence/wave-2.md`.
 
 ## In progress
 
-- Wave 2: core component families — navigation polish (mega-menu a11y,
-  mobile drawer parity), breadcrumbs/tabs patterns, command palette (⌘K),
-  search + suggestions, filter builder, sorting, location selector.
-  New families consume TARAZ tokens from day one.
+- Wave 2 tranche 2: search + suggestions inside the palette (products,
+  pros, posts via debounced /api endpoints), breadcrumbs/tabs patterns,
+  filter builder, sorting, location selector.
 
 ## Blocked
 
@@ -72,9 +79,10 @@ See `docs/DESIGN_DECISIONS.md` (D-001 … D-009). Highlights:
 
 ## Next three actions
 
-1. Wave 2 implementation: command palette + search/suggestions primitives;
-   filter builder; mega-menu keyboard/a11y pass; location selector.
-2. Wave 2 gate: tsc + eslint + contrast + agent-browser (keyboard nav,
-   375/1440, no horizontal overflow).
+1. Wave 2 tranche 2: palette-integrated search (debounced suggestions from
+   /api/products, /api/pros, /api/posts) + category-cascader location
+   selector in the request flow.
+2. Wave 2 gate (per tranche): tsc + eslint + contrast + agent-browser
+   (keyboard nav, 375/1440, no horizontal overflow).
 3. Commit, push via MCP, probe SHAs, update this file, Persian report;
    then Wave 3 (homepage rebuild, services, explore).

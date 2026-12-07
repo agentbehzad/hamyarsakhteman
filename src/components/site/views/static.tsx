@@ -1,14 +1,14 @@
 "use client";
 
-import { HardHat, Phone, Mail, MapPin, HandCoins, ShieldCheck, Target, MessageCircle, Info } from "lucide-react";
-import { Breadcrumbs, JsonLd, breadcrumbJsonLd, SectionHeading, Spinner, EmptyState } from "@/components/site/shared";
+import { HardHat, Phone, Mail, MapPin, HandCoins, ShieldCheck, Target, MessageCircle, Info, ChevronLeft, ClipboardList } from "lucide-react";
+import { Breadcrumbs, JsonLd, breadcrumbJsonLd, SectionHeading, Spinner, EmptyState, DatumSection, CardSkeletonGrid } from "@/components/site/shared";
 import { useBootstrap } from "@/components/site/bootstrap-context";
 import { useFetch } from "@/components/site/use-fetch";
 import { money, toFa } from "@/lib/format";
 import Link, { useRoute } from "@/lib/router";
 import { buildCategoryIndex, categoryHref } from "@/lib/taxonomy";
 import { SITE_SLOGAN } from "@/lib/constants";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -231,6 +231,87 @@ export function PricingView() {
 }
 
 // ================================================================ Request (lead form)
+/**
+ * OMEGA ∞ v3 — Wave 5 tranche 1: REQUEST ENGINE REBUILD
+ * (fate matrix: request = Rebuild — the REQUEST stage surface).
+ *
+ * The plain form becomes the Waves 3–4 editorial language: paper hero on the
+ * Datum Grid with the static H1 as the LCP element, a compact 8-stage journey
+ * rail where REQUEST carries the single amber datum, numbered DatumSections
+ * (۰۱ کارفرما · ۰۲ خدمت و شهر · ۰۳ توضیح و ثبت) and the tracking-code
+ * issuance moment as an amber datum plate with honest CONNECT-stage
+ * expectations (free for the employer, no online payment, keep the code for
+ * the review). Loading uses the viewport-tall shell (CLS pattern, Wave 3
+ * closeout).
+ *
+ * All data behavior preserved verbatim: deep links (#/request?pro=… from the
+ * profile CTA, #/request?category=…&city=… from category pages), the
+ * /api/leads payload (Zod contract + rate limit live server-side, untouched),
+ * the six-digit tracking code and the /dashboard/leads handoff.
+ */
+
+const JOURNEY_FA = [
+  "کشف", "برنامه‌ریزی", "یافتن", "مقایسه", "درخواست", "ارتباط", "مدیریت", "تکمیل",
+] as const;
+const REQUEST_STAGE = 4;
+
+function JourneyRail({ current }: { current: number }) {
+  return (
+    <ol
+      className="flex flex-wrap items-center gap-y-2.5"
+      aria-label={`سفر هشت‌مرحله‌ای ساختمان — ایستگاه فعلی: ${JOURNEY_FA[current]}`}
+    >
+      {JOURNEY_FA.map((label, i) => (
+        <li key={label} className="flex items-center">
+          {i > 0 && (
+            <ChevronLeft
+              className={`mx-2 h-3.5 w-3.5 ${
+                i - 1 === current || i === current ? "text-accent/70" : "text-muted-foreground/40"
+              }`}
+              aria-hidden
+            />
+          )}
+          <span className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className={`flex h-6 w-6 items-center justify-center rounded-md text-[10px] font-black ${
+                i === current
+                  ? "bg-accent text-accent-foreground"
+                  : "border bg-card text-muted-foreground"
+              }`}
+            >
+              {toFa(i + 1)}
+            </span>
+            <span
+              className={`text-[11px] font-bold md:text-xs ${
+                i === current ? "text-foreground" : "text-muted-foreground"
+              }`}
+            >
+              {label}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Honest CONNECT-stage expectations, shown at the issuance moment. */
+const CONNECT_STEPS = [
+  {
+    title: "تماس متخصص",
+    body: "متخصص به شماره‌ای که وارد کردید تماس می‌گیرد؛ بگویید «از همیارساختمان تماس می‌گیرم» و کد پیگیری را بخوانید.",
+  },
+  {
+    title: "بازدید و قیمت",
+    body: "پس از تماس، بازدید و برآورد قیمت مستقیم با مجری انجام می‌شود؛ توافق مالی با قرارداد کتبی است.",
+  },
+  {
+    title: "ثبت نظر با کد",
+    body: "پس از پایان کار، با همین کد پیگیری در پنل خود نظر ثبت کنید؛ نظرات پیش از انتشار بررسی می‌شوند.",
+  },
+] as const;
+
 export function RequestView() {
   return <RequestFormInner />;
 }
@@ -241,15 +322,24 @@ function RequestFormInner() {
   const proSlug = route.query.get("pro");
   const categoryParam = route.query.get("category");
   const cityParam = route.query.get("city");
-
   const { data: proData } = useFetch<{ pro: ProDetailData }>(proSlug ? `/api/pros/${proSlug}` : null);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [description, setDescription] = useState("");
   const [budget, setBudget] = useState<string>("");
-  const [categorySlug, setCategorySlug] = useState(categoryParam || "");
-  const [citySlug, setCitySlug] = useState(cityParam || "takab");
+  // Deep links: the URL is the single source of truth. On full page loads the
+  // hydration render resolves useRoute with the server snapshot (path "/",
+  // empty query), so any mirrored useState(categoryParam) captures null — the
+  // old mount-init and render/effect re-sync patterns both raced against it.
+  // Instead: derive the effective selection from the route, and let an
+  // explicit user pick override it (picked wins until a new deep link
+  // arrives). `pro` needs no state — the prefill card reads the route render
+  // directly.
+  const [pickedCategory, setPickedCategory] = useState<string | null>(null);
+  const [pickedCity, setPickedCity] = useState<string | null>(null);
+  const categorySlug = pickedCategory ?? categoryParam ?? "";
+  const citySlug = pickedCity ?? cityParam ?? "takab";
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{
     trackingCode: string; proTitle: string; proPhoneMasked: string; categoryName: string; cityName: string;
@@ -274,6 +364,7 @@ function RequestFormInner() {
       });
       setResult(res);
       toast.success("درخواست شما ثبت شد");
+      window.scrollTo(0, 0);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "خطا در ثبت درخواست");
     } finally {
@@ -281,168 +372,283 @@ function RequestFormInner() {
     }
   };
 
+  // ---- success: the tracking-code issuance moment
   if (result) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-12">
-        <div className="rounded-2xl border bg-card p-8 text-center shadow-sm">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-600">
-            <Phone className="h-7 w-7" aria-hidden />
-          </span>
-          <h1 className="mt-4 text-xl font-bold">درخواست شما با موفقیت ثبت شد</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            متخصص <strong>{result.proTitle}</strong> به‌زودی با شما تماس می‌گیرد.
-          </p>
-          <div className="mt-6 rounded-xl border-2 border-dashed border-primary/40 bg-secondary px-6 py-5">
+      <div className="pb-16">
+        <div className="mx-auto max-w-7xl px-4 pt-4 pb-3">
+          <Breadcrumbs items={[{ label: "خانه", href: "/" }, { label: "ثبت درخواست تماس" }]} />
+        </div>
+
+        <section className="relative overflow-hidden border-b border-hairline">
+          <div className="absolute inset-0 bg-datum-grid opacity-60" aria-hidden />
+          <div className="relative mx-auto max-w-7xl px-4 py-12 md:py-14">
+            <p className="datum-point w-fit text-xs font-bold text-muted-foreground">
+              مرحلهٔ ۰۵ سفر هشت‌مرحله‌ای — REQUEST · ثبت شد
+            </p>
+            <h1 className="mt-4 text-3xl font-black leading-[1.4] text-foreground md:text-4xl md:leading-[1.35]">
+              درخواست شما ثبت شد
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
+              متخصص <strong className="font-extrabold text-foreground">{result.proTitle}</strong> به‌زودی با شما تماس می‌گیرد.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {result.categoryName && (
+                <span className="rounded-full border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
+                  خدمت: {result.categoryName}
+                </span>
+              )}
+              {result.cityName && (
+                <span className="rounded-full border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
+                  شهر: {result.cityName}
+                </span>
+              )}
+              <span className="rounded-full border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
+                برای کارفرما رایگان
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-3xl px-4">
+          <div className="mt-6 rounded-3xl border bg-card px-6 py-8 text-center shadow-soft-lg md:px-10">
             <p className="text-sm font-medium text-muted-foreground">کد پیگیری شما</p>
-            <p className="mt-1 text-4xl font-bold tracking-widest text-primary" dir="ltr">
+            <p
+              className="mt-3 inline-block rounded-xl bg-accent px-8 py-4 text-4xl font-black tracking-widest text-accent-foreground"
+              dir="ltr"
+            >
               {toFa(result.trackingCode)}
             </p>
+            <div className="mt-8 grid gap-4 text-start md:grid-cols-3">
+              {CONNECT_STEPS.map((step, i) => (
+                <div key={step.title} className="rounded-xl border bg-background p-4">
+                  <p className="flex items-center gap-2 text-sm font-extrabold text-foreground">
+                    <span
+                      aria-hidden
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent text-[10px] font-black text-accent-foreground"
+                    >
+                      {toFa(i + 1)}
+                    </span>
+                    {step.title}
+                  </p>
+                  <p className="mt-2 text-xs leading-6 text-muted-foreground">{step.body}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 rounded-xl bg-secondary p-4 text-start text-sm leading-7 text-secondary-foreground">
+              <p><strong>نکته مهم:</strong> موقع تماس به متخصص بگویید «از همیارساختمان تماس می‌گیرم، کد پیگیری {toFa(result.trackingCode)}».</p>
+              <p className="mt-1">شماره متخصص در پروفایل ماسک بود؛ پس از ثبت درخواست، در پنل شما کامل نمایش داده می‌شود.</p>
+              <p className="mt-1">کد پیگیری را تا پایان کار نگه دارید؛ برای ثبت نظر و پیگیری لازم است.</p>
+            </div>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <Button asChild className="h-auto rounded-xl px-5 py-2.5 font-bold has-[>svg]:px-5">
+                <Link href="/dashboard/leads">
+                  <ClipboardList className="size-4" aria-hidden />
+                  مشاهده درخواست‌های من
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="h-auto rounded-xl px-5 py-2.5 font-medium has-[>svg]:px-5 dark:bg-transparent">
+                <Link href="/">بازگشت به خانه</Link>
+              </Button>
+            </div>
           </div>
-          <div className="mt-5 rounded-xl bg-secondary p-4 text-start text-sm leading-7 text-secondary-foreground">
-            <p><strong>نکته مهم:</strong> موقع تماس به متخصص بگویید «از همیارساختمان تماس می‌گیرم، کد پیگیری {toFa(result.trackingCode)}».</p>
-            <p className="mt-1">شماره متخصص در پروفایل ماسک بود؛ پس از ثبت درخواست، در پنل شما کامل نمایش داده می‌شود.</p>
-            <p className="mt-1">کد پیگیری را تا پایان کار نگه دارید؛ برای ثبت نظر و پیگیری لازم است.</p>
-          </div>
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <Button asChild className="h-auto rounded-xl px-5 py-2.5 font-bold has-[>svg]:px-5">
-              <Link href="/dashboard/leads">مشاهده درخواست‌های من</Link>
-            </Button>
-            <Button asChild variant="outline" className="h-auto rounded-xl px-5 py-2.5 font-medium has-[>svg]:px-5 dark:bg-transparent">
-              <Link href="/">بازگشت به خانه</Link>
-            </Button>
-          </div>
-        </div>
+        </section>
       </div>
     );
   }
 
+  // ---- form
   return (
-    <div className="mx-auto max-w-xl px-4 py-8">
-      <Breadcrumbs items={[{ label: "خانه", href: "/" }, { label: "ثبت درخواست تماس" }]} />
-      <h1 className="text-2xl font-bold">ثبت درخواست تماس</h1>
-      <p className="mt-2 text-sm leading-7 text-muted-foreground">
-        فرم را پر کنید؛ متخصص با شما تماس می‌گیرد و کد پیگیری شش‌رقمی دریافت می‌کنید. ثبت درخواست کاملاً رایگان است.
-      </p>
+    <div className="pb-16">
+      <div className="mx-auto max-w-7xl px-4 pt-4 pb-3">
+        <Breadcrumbs items={[{ label: "خانه", href: "/" }, { label: "ثبت درخواست تماس" }]} />
+      </div>
 
-      {/* Pro prefill summary */}
-      {proSlug && (
-        <div className="mt-4 rounded-xl border bg-card p-4 shadow-sm">
-          {proData ? (
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary font-bold text-secondary-foreground">
-                {proData.pro.title.charAt(0)}
-              </span>
-              <div className="flex-1">
-                <p className="font-bold">{proData.pro.title}</p>
-                <p className="text-xs text-muted-foreground">
-                  {proData.pro.categoryName} · {proData.pro.cityName} · امتیاز {toFa(proData.pro.ratingAvg.toFixed(1))}
-                </p>
-              </div>
-              <span className="rounded-lg bg-secondary px-3 py-1.5 text-xs" dir="ltr">
-                {maskPhone(proData.pro.phoneMasked)}
-              </span>
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">در حال دریافت اطلاعات متخصص...</p>
-          )}
-        </div>
-      )}
+      {/* ------------------------------- editorial paper hero (LCP = static H1) */}
+      <section className="relative overflow-hidden border-b border-hairline">
+        <div className="absolute inset-0 bg-datum-grid opacity-60" aria-hidden />
+        <div className="relative mx-auto max-w-7xl px-4 py-12 md:py-16">
+          <p className="datum-point w-fit text-xs font-bold text-muted-foreground">
+            مرحلهٔ ۰۵ سفر هشت‌مرحله‌ای — REQUEST · درخواست
+          </p>
+          <h1 className="mt-4 text-3xl font-black leading-[1.4] text-foreground md:text-5xl md:leading-[1.35]">
+            ثبت درخواست تماس
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
+            فرم را پر کنید تا کد پیگیری شش‌رقمی بگیرید؛ متخصصِ همان تخصص با شما تماس می‌گیرد.
+            ثبت درخواست برای کارفرما <strong className="font-extrabold text-foreground">رایگان</strong> است
+            و هیچ پرداخت آنلاینی وجود ندارد.
+          </p>
 
-      <form onSubmit={submit} className="mt-4 space-y-4 rounded-xl border bg-card p-6 shadow-sm">
-        <div>
-          <label htmlFor="req-name" className="mb-1.5 block text-sm font-medium">نام و نام خانوادگی <span className="text-destructive">*</span></label>
-          <Input
-            id="req-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="مثال: علی محمدی"
-            required
-            minLength={2}
-          />
-        </div>
-        <div>
-          <label htmlFor="req-phone" className="mb-1.5 block text-sm font-medium">شماره موبایل <span className="text-destructive">*</span></label>
-          <Input
-            id="req-phone"
-            type="tel"
-            inputMode="numeric"
-            className="ltr-digits"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="09121234567"
-            required
-          />
-          <p className="mt-1 text-xs text-muted-foreground">با اعداد انگلیسی وارد کنید؛ متخصص دقیقاً به این شماره تماس می‌گیرد.</p>
-        </div>
-
-        {!proSlug && (
-          <div>
-            <div className="mb-1.5 text-sm font-medium">
-              دسته‌بندی ۵ سطحی <span className="text-destructive">*</span>
-              <span className="ms-2 text-xs font-normal text-muted-foreground">بخش ← شاخه ← دسته ← گروه خدمت ← تخصص</span>
-            </div>
-            <CategoryCascader
-              idPrefix="req"
-              value={categorySlug}
-              onChange={(slug) => setCategorySlug(slug)}
-            />
-            <div className="mt-2">
-              <CategoryPathSummary slug={categorySlug} />
-            </div>
+          <div className="mt-8 border-y border-hairline py-4">
+            <JourneyRail current={REQUEST_STAGE} />
           </div>
-        )}
 
-        {!proSlug && (
-          <div>
-            <label className="mb-1.5 block text-sm font-medium" htmlFor="req-city">شهر پروژه</label>
-            {/* Location selector (Wave 2 t2): single-choice CitySelect — no
-                "همه" option, cities come from the bootstrap context. */}
-            <CitySelect
-              id="req-city"
-              value={citySlug}
-              onValueChange={setCitySlug}
-              includeAll={false}
-              placeholder="شهر پروژه"
-            />
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className="rounded-full border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
+              ثبت درخواست رایگان
+            </span>
+            <span className="rounded-full border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
+              کد پیگیری شش‌رقمی برای هر درخواست
+            </span>
+            <span className="rounded-full border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
+              کمیسیون فقط از متخصص، پس از سفارش موفق
+            </span>
           </div>
-        )}
-
-        <div>
-          <label htmlFor="req-desc" className="mb-1.5 block text-sm font-medium">توضیح نیاز شما <span className="text-destructive">*</span></label>
-          <Textarea
-            id="req-desc"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="مثال: بازسازی آشپزخانه ۱۲ متری، تعویض کابینت و کاشی؛ محل: تکاب، خیابان امام"
-            rows={4}
-            required
-            minLength={10}
-          />
         </div>
+      </section>
 
-        <div>
-          <label className="mb-1.5 block text-sm font-medium" htmlFor="req-budget">بازه بودجه (اختیاری)</label>
-          <Select value={budget} onValueChange={setBudget}>
-            <SelectTrigger id="req-budget" className="w-full"><SelectValue placeholder="انتخاب بازه" /></SelectTrigger>
-            <SelectContent>
-              {BUDGET_RANGES.map((b) => (
-                <SelectItem key={b} value={b}>{b}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <Button
-          type="submit"
-          disabled={submitting || bootLoading}
-          className="w-full bg-accent py-3 text-base font-bold text-accent-foreground hover:bg-accent/90"
+      {bootLoading ? (
+        <section
+          className="mx-auto max-w-7xl px-4 py-10 min-h-screen"
+          aria-live="polite"
+          aria-label="در حال بارگذاری فرم"
         >
-          {submitting ? "در حال ثبت..." : "ثبت درخواست و دریافت کد پیگیری"}
-        </Button>
-        <p className="text-center text-xs text-muted-foreground">
-          با ثبت درخواست، همیارساختمان شماره شما را به همین متخصص اعلام می‌کند. هیچ پرداختی لازم نیست.
-        </p>
-      </form>
+          <CardSkeletonGrid count={3} />
+        </section>
+      ) : (
+        <form onSubmit={submit}>
+          {/* ۰۱ · کارفرما */}
+          <DatumSection
+            index={1}
+            title="مشخصات کارفرما"
+            subtitle="متخصص دقیقاً به همین شماره تماس می‌گیرد"
+            className="pt-10 md:pt-12"
+          >
+            <div className="rounded-xl border bg-card p-4 shadow-soft md:p-5">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label htmlFor="req-name" className="mb-1.5 block text-sm font-medium">نام و نام خانوادگی <span className="text-destructive">*</span></label>
+                  <Input
+                    id="req-name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="مثال: علی محمدی"
+                    required
+                    minLength={2}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="req-phone" className="mb-1.5 block text-sm font-medium">شماره موبایل <span className="text-destructive">*</span></label>
+                  <Input
+                    id="req-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    className="ltr-digits"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="09121234567"
+                    required
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">با اعداد انگلیسی وارد کنید؛ متخصص دقیقاً به این شماره تماس می‌گیرد.</p>
+                </div>
+              </div>
+            </div>
+          </DatumSection>
+
+          {/* ۰۲ · خدمت و شهر */}
+          <DatumSection
+            index={2}
+            title={proSlug ? "متخصص انتخاب‌شده" : "خدمت موردنیاز و شهر پروژه"}
+            subtitle={proSlug ? "درخواست شما مستقیم به این متخصص اعلام می‌شود" : "دسته را از ساختار پنج‌سطحی انتخاب کنید"}
+            className="pt-2 md:pt-4"
+          >
+            {proSlug ? (
+              <div className="rounded-xl border bg-card p-4 shadow-soft md:p-5">
+                {proData ? (
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary font-bold text-secondary-foreground">
+                      {proData.pro.title.charAt(0)}
+                    </span>
+                    <div className="flex-1">
+                      <p className="font-bold">{proData.pro.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {proData.pro.categoryName} · {proData.pro.cityName} · امتیاز {toFa(proData.pro.ratingAvg.toFixed(1))}
+                      </p>
+                    </div>
+                    <span className="rounded-lg bg-secondary px-3 py-1.5 text-xs" dir="ltr">
+                      {maskPhone(proData.pro.phoneMasked)}
+                    </span>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">در حال دریافت اطلاعات متخصص...</p>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-xl border bg-card p-4 shadow-soft md:p-5">
+                <div className="mb-1.5 text-sm font-medium">
+                  دسته‌بندی ۵ سطحی <span className="text-destructive">*</span>
+                  <span className="ms-2 text-xs font-normal text-muted-foreground">بخش ← شاخه ← دسته ← گروه خدمت ← تخصص</span>
+                </div>
+                <CategoryCascader
+                  idPrefix="req"
+                  value={categorySlug}
+                  onChange={(slug) => setPickedCategory(slug || null)}
+                />
+                <div className="mt-2">
+                  <CategoryPathSummary slug={categorySlug} />
+                </div>
+                <div className="mt-4 border-t pt-4">
+                  <label className="mb-1.5 block text-sm font-medium" htmlFor="req-city">شهر پروژه</label>
+                  {/* Location selector (Wave 2 t2): single-choice CitySelect — no
+                      "همه" option, cities come from the bootstrap context. */}
+                  <CitySelect
+                    id="req-city"
+                    value={citySlug}
+                    onValueChange={(v) => setPickedCity(v || null)}
+                    includeAll={false}
+                    placeholder="شهر پروژه"
+                  />
+                </div>
+              </div>
+            )}
+          </DatumSection>
+
+          {/* ۰۳ · توضیح و ثبت */}
+          <DatumSection
+            index={3}
+            title="توضیح پروژه و ثبت درخواست"
+            subtitle="هرچه دقیق‌تر بنویسید، برآورد متخصص دقیق‌تر می‌شود"
+            className="pt-2 md:pt-4"
+          >
+            <div className="rounded-xl border bg-card p-4 shadow-soft md:p-5">
+              <div>
+                <label htmlFor="req-desc" className="mb-1.5 block text-sm font-medium">توضیح نیاز شما <span className="text-destructive">*</span></label>
+                <Textarea
+                  id="req-desc"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="مثال: بازسازی آشپزخانه ۱۲ متری، تعویض کابینت و کاشی؛ محل: تکاب، خیابان امام"
+                  rows={4}
+                  required
+                  minLength={10}
+                />
+              </div>
+              <div className="mt-4">
+                <label className="mb-1.5 block text-sm font-medium" htmlFor="req-budget">بازه بودجه (اختیاری)</label>
+                <Select value={budget} onValueChange={setBudget}>
+                  <SelectTrigger id="req-budget" className="w-full"><SelectValue placeholder="انتخاب بازه" /></SelectTrigger>
+                  <SelectContent>
+                    {BUDGET_RANGES.map((b) => (
+                      <SelectItem key={b} value={b}>{b}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button
+                type="submit"
+                disabled={submitting || bootLoading}
+                className="mt-6 w-full bg-accent py-3 text-base font-bold text-accent-foreground hover:bg-accent/90"
+              >
+                {submitting ? "در حال ثبت..." : "ثبت درخواست و دریافت کد پیگیری"}
+              </Button>
+              <p className="mt-3 text-center text-xs text-muted-foreground">
+                با ثبت درخواست، همیارساختمان شماره شما را به همین متخصص اعلام می‌کند. هیچ پرداختی لازم نیست.
+              </p>
+            </div>
+          </DatumSection>
+        </form>
+      )}
     </div>
   );
 }

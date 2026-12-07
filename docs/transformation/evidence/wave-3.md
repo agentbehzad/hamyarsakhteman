@@ -95,3 +95,93 @@ byte-identical local ↔ remote:
 - Screenshots: local-only PNG binaries (D-009): `wave3-home-1440.png`,
   `wave3-home-375.png`, `wave3-home-1440-dark.png`.
 - COMPARE journey stage intentionally unlinked («به‌زودی») — Tier 2 scope.
+
+---
+
+# Evidence Ledger — Wave 3 tranche 2 (2026-12-07)
+
+Scope: **services hub REBUILD** (`ServicesHub`, fate matrix: Rebuild) +
+**category tree page ENHANCE** (`CategoryTreePage`, fate matrix: Enhance) +
+`DatumSection` promoted from home.tsx to `site/shared` as a shared editorial
+primitive.
+
+## Implementation
+
+- **`src/components/site/views/services.tsx`**:
+  - Hub: gradient `PageHero` removed → editorial paper hero on `bg-datum-grid`
+    (border-b hairline band), `datum-point` eyebrow, H1 = LCP
+    (`text-3xl md:text-5xl font-black`), 5-level **LevelRail** (numbered plates;
+    current level carries the single amber datum), meta chips (N بخش / N شهر).
+  - Hub: sector cards in a numbered `DatumSection` (۰۱) with icon plate,
+    description, شاخه/متخصص chips, up to 6 child chips + «+N شاخه دیگر».
+  - Hub: final CTA band on `bg-brand-deep` + `bg-datum-grid-dark` — dual
+    actions: amber primary (`#/request`; materials variant «ثبت استعلام») +
+    white-outline secondary (`#/pros` / `#/market`).
+  - Hub SEO: added `ItemList` JSON-LD of sector roots (was absent).
+  - Category page: full-bleed teal hero band (`bg-primary` /
+    `bg-materials-header`) with amber level plate (Ink icon), level eyebrow
+    `«بخش» · سطح N از ۵`, dark-tone rail, request CTA preserved; the old
+    duplicated chip strip above the hero is gone (info consolidated into hero).
+  - Category page: sections renumbered per-page (`children`|`cities` → `pros`
+    → `guide` → `faq`) via shared `DatumSection`; sibling nav stays a quiet
+    hairline rail. ALL data/SEO behavior preserved unchanged: strict tree walk
+    + legacy fallback, JSON-LD set (Service/Product/ItemList/FAQ/Breadcrumb),
+    request deep link, pros fetch + see-all.
+- **`src/components/site/shared.tsx`**: `DatumSection` exported (moved from
+  home.tsx; same JSX, same D-007 contract).
+- **`src/components/site/views/home.tsx`**: imports `DatumSection` from
+  shared (local definition removed); behavior identical.
+
+## Gates (actual output)
+
+- `bunx tsc --noEmit` → exit 0.
+- `bun run lint` → clean.
+- `bun run check:contrast` → `44 pass · 0 warn · 0 fail · sync failures: 0 —
+  GATE PASSED`.
+- Dev server reseeded this session (sandbox DB had been wiped): real config
+  seed 8 cities / 249 taxonomy nodes / 4 settings + guarded isDemo seed
+  (4 pros, 10 products, 4 posts, 2 projects, 1 review) per D-010 — dev-only
+  refresher of the documented Wave 2 t2 infrastructure.
+
+## Browser verification (agent-browser, dev server :3000)
+
+- Hub `#/services`: H1 + rail (۱ بخش amber) + 5 sector cards + CTA band +
+  footer sticky; `#/materials`: 3 material sectors, CTA variants correct.
+- Flow: hub sector «ابنیه و ساخت‌وساز» click → `#/services/abnie` (level-1
+  band, ۴ child cards, eyebrow «بخش · سطح ۱ از ۵») → child click →
+  `#/services/abnie/sakhtesaz` («شاخه · سطح ۲ از ۵») → leaf
+  `#/services/bazsazi-maghaze` («دسته · سطح ۳ از ۵», ۰۱ شهرها / ۰۲ متخصصان /
+  ۰۳ راهنما / ۰۴ پرسش‌های متداول, 8+ city chips) → leaf+city
+  `#/services/bazsazi?city=takab` (pros grid renders).
+- Request deep link: `#/request?category=abnie` opens prefilled form (picker
+  present).
+- **7-viewport overflow sweep** (375/430/768/1024/1280/1440/1920 × 5 routes:
+  hub-svc, hub-mat, category-1, leaf, home) → overflow **0 everywhere**.
+- Dark mode (`html.dark`): hub cards/CTA band render on dark tokens; no
+  layout break; screenshot taken.
+- Console: no errors/warnings on home + hubs + category pages.
+- Home regression after DatumSection move: all numbered sections render.
+
+## Remote convergence (blob-SHA probes, 2026-12-07)
+
+Commit `1ddf328001159ab67cdf42f3147904b8b3b60653` — 3/3 code files
+byte-identical local ↔ remote:
+
+| File | Blob SHA (local git hash-object = remote) |
+|---|---|
+| `src/components/site/shared.tsx` | `1d73ae3d54e344f637ef9e5f1fe1974db41d9212` |
+| `src/components/site/views/home.tsx` | `733200c0a43334dd40428e8457d106fbaf8c308a` |
+| `src/components/site/views/services.tsx` | `5addaa7cfe7d3fd93ca7715c197db2268c0cad95` |
+
+## Explicitly NOT done (truth ledger, t2)
+
+- Production build (`next build`) — sandbox constraint, unchanged.
+- Lighthouse headless probe (LCP/CLS/INP) — Wave 3 closeout task, next.
+- Screenshots: local-only PNG binaries (D-009): `wave3-t2-hub-services-1440.png`,
+  `wave3-t2-hub-services-375.png`, `wave3-t2-hub-materials-1440.png`,
+  `wave3-t2-category-1440.png`, `wave3-t2-category-375.png`,
+  `wave3-t2-hub-1440-dark.png`.
+- Full-page screenshots with `whileInView` sections show pre-reveal
+  `opacity-0` areas — measurement of flows done via DOM/eval, not screenshot.
+- Keyboard walk was spot-checked (native anchors, Radix accordion) — a full
+  axe audit remains a later-wave task.

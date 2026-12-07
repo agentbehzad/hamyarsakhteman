@@ -7,9 +7,10 @@
 
 - **Phase**: BUILD (OMEGA ∞ v3 nested master prompt — supersedes v2; waves 0–3
   executed under v2 remain valid)
-- **Wave**: 3 complete + closeout done (2026-12-07) — Lighthouse probe
-  recorded (LCP/CLS green, TBT dev-lab only), category CLS incident caught
-  & fixed. Next: Wave 4 (pros directory rebuild).
+- **Wave**: 4 complete (2026-12-07) — pros directory rebuilt (FIND stage,
+  editorial TARAZ surface) + pro-profile enhanced + loading shells aligned;
+  5/5 files blob-converged (see `evidence/wave-4.md`). Next: Wave 5 (request
+  engine rebuild, REQUEST stage).
 - **Branch**: `transform/omega-v2` (created from `main`)
 - **Base commit SHA**: `ca409917dda87e8adc691c82c2e464f531ccd97a`
 - **Remote head after Wave 1**: `824664c79f27ac129c64575f66507865188146cd`
@@ -35,6 +36,12 @@
   (2026-12-07) — **1/1 closeout code file re-converged** (`services.tsx`
   `2e0887d2` — CLS fix; see `evidence/wave-3.md` closeout section). Local
   HEAD `581a35d`. Docs closeout commits follow.
+- **Remote head after Wave 4 t1**: `685b6c2d9de0f9389a9515d63a5b062854d24f58`
+  (2026-12-07) — **5/5 t1 code files blob-converged** (`pros.tsx`
+  `c52528cb…`, `pro-profile.tsx` `3bfb3456…`, `market.tsx` `adea7856…`,
+  `dashboard-pro.tsx` `247435a0…`, `dashboard-user.tsx` `7140e7cc…` — see
+  `evidence/wave-4.md` convergence table). Local HEAD `4d44b52`. Docs
+  closeout commits follow.
 - **Repo**: `agentbehzad/hamyarsakhteman` (private)
 - **Local mirror**: `/home/z/my-project`, branch `main`, byte-converged with remote
   (verified 2026-12-06 via blob-SHA probes: `docs/` 11/11, `src/lib/` 18/18,
@@ -112,15 +119,32 @@
   optimization incl. benchmark-adopted trust-lifecycle patterns and the R1
   test/CI plan → TARAZ redesign tree → wave loop → benchmark ledger →
   delivery gates → failure modes). Waves 4+ execute under v3.
+- Wave 4 tranche 1 (2026-12-07): **pros directory rebuild** (fate matrix:
+  pros = Rebuild) — editorial FIND surface on the Datum Grid (static H1 =
+  LCP), compact 8-stage journey rail (FIND = amber datum), numbered
+  DatumSections (۰۱ filters / ۰۲ results), CardSkeletonGrid results loading
+  (CLS pattern), honest empty state with clear-filters + request actions,
+  final CTA band on `bg-brand-deep`; trust copy describes the verification
+  *process*, the per-row badge stays the only verified claim (v3 NODE 2.2a).
+  All data behavior preserved (param sync, `/api/pros` shape, pagination,
+  memoized content-visibility grid, breadcrumb JSON-LD). **pro-profile
+  enhance**: viewport-tall loading shell + numbered DatumSections (per-page
+  no-gap numbering); JSON-LD set, breadcrumbs, deep links verbatim.
+  Loading shells aligned in `market.tsx` / `dashboard-pro.tsx` /
+  `dashboard-user.tsx` (min-h-screen). Gates green (tsc, eslint, contrast
+  44/0/0 sync 0, 35/35 overflow sweep 0 across 7 viewports × 5 routes, flows
+  verified, warm Lighthouse LCP 1.2 s / CLS 0 — dev-lab); 5/5 files
+  blob-converged. See `docs/transformation/evidence/wave-4.md`.
 
 ## In progress
 
-- Wave 4 planning (under v3 `PROMPT_V3_NESTED.md`): pros directory rebuild
-  (FIND stage, fate matrix:
-  pros = Rebuild) + pro-profile enhance — reuse CitySelect/FilterTabs,
-  datum rail language; also align the remaining bare-`Spinner` early
-  returns (market/pros/dashboard loading shells) to the viewport-tall
-  pattern from the Wave 3 CLS fix.
+- Wave 5 planning (under v3 `PROMPT_V3_NESTED.md`): request engine rebuild
+  (REQUEST stage, fate matrix: request = Rebuild) — editorial REQUEST
+  surface on TARAZ tokens: numbered DatumSections, honest CONNECT-stage
+  expectations copy, tracking-code issuance moment; preserve the Zod
+  contract, rate limit and lead-creation behavior; deep links
+  `#/request?pro=…` (profile CTA) and `#/request?category=…&city=…`
+  (category pages) must keep working.
 
 ## Blocked
 
@@ -149,7 +173,7 @@ See `docs/DESIGN_DECISIONS.md` (D-001 … D-010). Highlights:
 ## Known failures
 
 - Pre-existing: production build not runnable in sandbox (see Blocked).
-- New (introduced by this transformation): none as of Wave 3 t2. Incident
+- New (introduced by this transformation): none as of Wave 4 t1. Incident
   note: the sandbox dev DB was found wiped at t2 start (empty
   categories/cities) — restored by re-running the documented seeds
   (`db:seed` + `db:seed:demo`, D-010 guarded). No data loss beyond demo rows;
@@ -157,11 +181,13 @@ See `docs/DESIGN_DECISIONS.md` (D-001 … D-010). Highlights:
 
 ## Next three actions
 
-1. Wave 4 tranche 1 (under `PROMPT_V3_NESTED.md`): pros directory rebuild
-   (`ProsView`) — editorial FIND
-   surface on TARAZ tokens: CitySelect + FilterTabs reuse, datum rails,
-   numbered sections, honest empty states.
-2. Wave 4 t1 gate: tsc + eslint + contrast + 7-viewport sweep + flows
-   (filter/city/category deep links, pagination, palette entry).
+1. Wave 5 tranche 1 (under `PROMPT_V3_NESTED.md`): request engine rebuild
+   (`RequestView`) — editorial REQUEST surface on TARAZ tokens: numbered
+   sections, honest CONNECT-stage expectations, tracking-code issuance
+   moment; preserve the Zod contract + rate limit + lead-creation behavior
+   and all deep links.
+2. Wave 5 t1 gate: tsc + eslint + contrast + 7-viewport sweep + flows
+   (form validation errors, pro/category/city deep links, tracking-code
+   display, palette entry).
 3. Commit → MCP push → probe SHAs → update STATE → Persian report; keep the
    loading-shell CLS pattern in scope for every touched view.

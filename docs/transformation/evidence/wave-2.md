@@ -148,9 +148,10 @@ infrastructure (D-010).
 - seed scripts missing from the first infra push (only schema+package made
   it) — caught by directory-SHA probe, added `982a542`.
 - wave-2.md itself was missed in the first docs closeout push (2 of 3 docs
-  pushed) — same failure class as the seed scripts; added in this commit.
-  Rule reinforced: after every multi-file push, re-check the file list
-  against the local commit's changed-file list before declaring done.
+  pushed) — same failure class as the seed scripts; added in the follow-up
+  commit. Rule reinforced: after every multi-file push, re-check the pushed
+  file list against the local commit's changed-file list before declaring
+  done.
 - Diagnostic note: sandbox terminal output intermittently drops `[h`
   sequences (display-only; e.g. `[hidden]` renders as `idden])`). Blob-SHA
   probes are the source of truth, not terminal echo. A suspected

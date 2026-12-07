@@ -169,7 +169,10 @@ function CommandShortcut({
   return (
     <span
       data-slot="command-shortcut"
-      className={cn("text-muted-foreground me-auto text-xs tracking-widest", className)}
+      className={cn(
+        "text-muted-foreground me-auto text-xs tracking-widest",
+        className
+      )}
       {...props}
     />
   )

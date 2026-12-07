@@ -74,7 +74,7 @@ Browser verification (agent-browser, dev server :3000):
   bottom (`footerBottomGap: 0`).
 - Console: 0 errors / 0 warnings.
 - Flow — client guard: filled form without category → toast
-  «دسته خدمت را انتخاب کنید», hash unchanged; empty submit → native
+  «دسته خدمت را انتخاب کنید", hash unchanged; empty submit → native
   `required` validation blocks (preserved pre-existing behavior).
 - Flow — category deep link `#/request?category=abnie&city=takab` (fresh
   load): prefill applied — `CategoryPathSummary` renders «انتخاب شما:
@@ -154,7 +154,100 @@ Browser verification (agent-browser, dev server :3000):
 
 - Lighthouse probe on the rebuilt request surface — deferred to the Wave 5
   closeout tranche (same pattern as Wave 3 closeout; the STATE gate list for
-  t1 does not include it).
+  t1 does not include it). **Done below (closeout section).**
 - Production `next build` — standing sandbox constraint (Blocked in STATE).
 - No changes to `/api/leads`, `category-cascader.tsx` logic, or any other
   file (1/1 files in scope).
+
+# Wave 5 closeout (tranche 2) — Lighthouse headless probe (2026-12-07)
+
+Method: `bunx lighthouse` 13.7.0 `--only-categories=performance`, Playwright
+chromium-1200 via `CHROME_PATH`, `--headless=new --no-sandbox`, against the
+dev server (:3000). Two throttling methods were run for cross-checking:
+default `simulate` (2 passes: cold `request-form.json`, warm
+`request-form-warm.json`) and live `--throttling-method=devtools`
+(`request-form-devtools.json`, `request-trace.json` + saved trace asset).
+**Standing caveats:** dev-mode lab numbers (no `next build` in sandbox —
+STATE Blocked); production verdict deferred to the approval-gated deploy.
+Raw JSON + traces kept locally under `tool-results/lighthouse/`
+(gitignored, not pushed).
+
+## Form-state numbers (`#/request` fresh navigation)
+
+| Probe | LCP | CLS | TBT (lab) | FCP | Score |
+|---|---|---|---|---|---|
+| LH simulate, cold | 13,205 ms | 0 | 2,493 ms | 1,769 ms | 0.44 |
+| LH simulate, warm | 13,212 ms | 0 | 3,032 ms | 1,322 ms | 0.45 |
+| LH devtools (live) | 13,866 ms | 0.0269 | 2,350 ms | 2,063 ms | 0.44 |
+| Playwright, no throttle (PerformanceObserver) | **624 ms** | — | — | — | — |
+
+The reproducible ~13.2–13.9 s simulated/live LCP against a 624 ms observed
+LCP forced a root-cause investigation before any verdict.
+
+## Root-cause analysis (trace-verified, `request-trace-0.trace.json`)
+
+1. **Deep links under the hash-SPA paint the HOME shell first.** The server
+   shell for every URL is the home view; `adoptDeepPath` swaps to the target
+   view only after hydration. A throttled trace probe (4× CPU + slow 4G,
+   `lcp-diagnosis.mjs`) confirms the first LCP candidate is the HOME hero
+   H1 («ساختن، با همیار مطمئن»). 
+2. **LCP transfer at the swap.** The trace contains exactly 2 LCP candidate
+   events: the home hero paragraph, then the REQUEST hero paragraph
+   (`P.mt-4.max-w-2xl…`, the request view's hero). When the home shell's LCP
+   element is removed from the DOM during the view swap, Chromium clears the
+   candidate and the destination view's hero becomes the LCP at ITS paint
+   time — so the deep-linked page's LCP = the swapped view's paint time.
+3. **The request view is the heaviest hydration** (cascader + radix +
+   jalali day-picker + form). Under lab throttling on a dev build
+   (unminified, on-demand compile), hydration + swap completes at ~13.8 s;
+   unthrottled the same swap path is fast (success-flow probe: whole flow
+   LCP 624 ms, form fill + submit + success screen within ~5 s).
+4. **CLS across the swap: 0.0269** — two small shifts at the swap moment
+   (trace `LayoutShift` events, scores 0.0016 + 0.0253). Under the ≤0.1
+   target ✓. No footer-drag regression of the Wave 3 kind.
+
+## Success-state probe (SPA transition — Lighthouse cannot reach it by URL)
+
+Playwright probe (`success-probe.mjs`, PerformanceObserver from first paint,
+1440×900, fresh context, cache-busted deep link
+`#/request?category=abnie&city=takab`):
+
+- Deep-link prefill re-verified in perf context: «انتخاب شما: ابنیه و
+  ساخت‌وساز» (the t1 derived-state fix path).
+- Submit → success surface reached; tracking plate «۸۶۴۴۳۶» (real runtime
+  Lead row, dev DB only; rate-limit budget 3/10 this hour across t1+t2).
+- **LCP 624 ms**, element = the hero **H1** (static, as designed), exactly
+  1 LCP candidate for the whole session (no late large paints).
+- **CLS whole flow incl. success transition: 0.0085**, notable shifts: 0.
+- Console: 0 errors / 0 warnings. Screenshot:
+  `tool-results/lighthouse/request-success.png`.
+
+## Verdict (honest)
+
+- **CLS**: form 0, deep-link swap 0.0269, success flow 0.0085 — all ≤0.1 ✓.
+- **LCP**: unthrottled observed 624 ms ✓ (≤2.5 s). Throttled dev-lab deep
+  links expose a **real architectural pattern**: hash-SPA deep links pay
+  home-first paint + hydration before the destination view's hero becomes
+  the LCP element (lab 13.8 s; Wave 3's `#/services/abnie` 1.3 s shows the
+  same pattern scales with the destination view's hydration weight).
+  This is NOT a t2 code regression — the surface paints correctly when
+  navigated from home, and no shift regression was introduced — so per
+  NODE 7.5 scope discipline no code change was made in this closeout.
+  **Recorded as a v3 architecture-optimization candidate (D-011 candidate:
+  deep-link shell / route-level first paint for hash routes)**, to be
+  planned as its own tranche, not mixed into UI waves.
+- **TBT/INP**: dev-mode-lab only, standing deferral to the approval-gated
+  deploy.
+
+## Closeout records
+
+- 1 runtime Lead row created by the success probe (dev DB; recorded per the
+  honesty ledger — same class as t1 note 4).
+- No source files changed in tranche 2 (probe + analysis only);
+  `docs/transformation/evidence/wave-5.md` + `STATE.md` are the only pushed
+  files.
+- Probe scripts kept locally (gitignored): `success-probe.mjs`,
+  `lcp-diagnosis.mjs`. Raw LH JSON + trace:
+  `tool-results/lighthouse/request-form{,-warm,-devtools,}.json`,
+  `request-trace-0.trace.json`, `request-trace-0.devtoolslog.json`,
+  `lcp-diagnosis.json`, `request-success.png`.

@@ -68,3 +68,20 @@ Format: decision · alternatives considered · reason · date.
   `og-template.svg` / marks. `public/brand/*` must stay byte-identical to
   `assets/brand/*`.
 - Date: 2026-12-06.
+
+## D-010 — Demo seed flag (`isDemo`) + guarded demo seeding
+- Facts: the dev database had zero content rows (no seed existed); search,
+  filters, listings and dashboards could not be verified without data. The
+  master prompt forbids fake data reaching production ("demo seed
+  `is_demo=true` never enters production").
+- Decision: `isDemo Boolean @default(false)` on Pro, MaterialProduct, Post,
+  Project, Review. `prisma/seed.ts` seeds REAL configuration (cities,
+  249-node 5-level taxonomy from `taxonomy-data.ts`, settings — unflagged,
+  safe for production bootstrap). `prisma/seed-demo.ts` seeds demo content
+  flagged `isDemo: true` and refuses to run when NODE_ENV=production.
+  Public APIs (products/pros/posts/bootstrap) append `{ isDemo: false }` to
+  every where-clause in production builds, so demo rows are excluded even if
+  accidentally present in a production database.
+- Alternatives: separate demo database (sandbox has one SQLite file);
+  unflagged demo data (violates the truth-ledger rule).
+- Date: 2026-12-07.

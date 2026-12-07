@@ -190,7 +190,7 @@ LCP forced a root-cause investigation before any verdict.
    shell for every URL is the home view; `adoptDeepPath` swaps to the target
    view only after hydration. A throttled trace probe (4× CPU + slow 4G,
    `lcp-diagnosis.mjs`) confirms the first LCP candidate is the HOME hero
-   H1 («ساختن، با همیار مطمئن»). 
+   H1 («ساختن، با همیار مطمئن»).
 2. **LCP transfer at the swap.** The trace contains exactly 2 LCP candidate
    events: the home hero paragraph, then the REQUEST hero paragraph
    (`P.mt-4.max-w-2xl…`, the request view's hero). When the home shell's LCP

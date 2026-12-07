@@ -385,7 +385,15 @@ export function MarketProductView({ slug }: { slug: string }) {
   const qty = qtyState.id === productId ? Math.min(Math.max(qtyState.qty, minQty), maxQty) : minQty;
   const setQty = (v: number) => setQtyState({ id: productId, qty: v });
 
-  if (loading) return <div className="py-24"><Spinner /></div>;
+  // Viewport-tall loading shell (Wave 3 CLS pattern) — the Spinner→content
+  // swap must not drag the footer through the viewport.
+  if (loading) {
+    return (
+      <div className="min-h-screen" aria-busy="true">
+        <Spinner />
+      </div>
+    );
+  }
   if (error || !product) {
     return <EmptyState title="محصول یافت نشد" description="ممکن است محصول حذف یا غیرفعال شده باشد." />;
   }

@@ -130,7 +130,14 @@ export default function UserDashboard({ sub }: { sub: string }) {
   const { data, loading, reload } = useFetch<PanelData>("/api/panel");
   const { data: bootstrap } = useBootstrap();
 
-  if (loading) return <UserDashboardSkeleton />;
+  // Viewport-tall loading shell (Wave 3 CLS pattern).
+  if (loading) {
+    return (
+      <div className="min-h-screen" aria-busy="true">
+        <UserDashboardSkeleton />
+      </div>
+    );
+  }
 
   const tab = sub;
 

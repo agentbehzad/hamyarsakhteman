@@ -1,5 +1,14 @@
 "use client";
 
+/**
+ * OMEGA ∞ v3 — Wave 4 tranche 1: PRO-PROFILE ENHANCE (fate: Enhance).
+ * Every data/SEO behavior is preserved verbatim (JSON-LD set, breadcrumbs,
+ * request deep link, WhatsApp, masked phone). The Wave 3 editorial language
+ * is adopted: viewport-tall loading shell (CLS pattern) and numbered
+ * DatumSection headers with per-page numbering — conditional sections never
+ * leave gaps. All color via tokens.
+ */
+
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import {
@@ -7,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   Breadcrumbs, JsonLd, breadcrumbJsonLd, Spinner, EmptyState, StarRating, VerifiedBadge,
+  DatumSection,
 } from "@/components/site/shared";
 import { PostCard } from "@/components/site/cards";
 import { useBootstrap } from "@/components/site/bootstrap-context";
@@ -32,7 +42,30 @@ export default function ProProfile({ slug }: { slug: string }) {
     return node ? categoryHref(node, { idx }) : `${base}/${proCatSlug}`;
   }, [bootstrap.categories, base, proCatSlug]);
 
-  if (loading) return <Spinner />;
+  // Per-page sheet numbering — conditional sections never leave gaps.
+  const sectionNo = useMemo(() => {
+    const map: Record<string, number> = {};
+    if (!data?.pro) return map;
+    const p = data.pro;
+    let i = 0;
+    const add = (k: string) => { map[k] = ++i; };
+    if (p.bioFull) add("bio");
+    if (p.projects.length > 0) add("projects");
+    add("reviews");
+    if (p.relatedPosts.length > 0) add("related");
+    return map;
+  }, [data?.pro]);
+
+  // Loading shell keeps the document at least viewport-tall so the sticky
+  // footer never starts in view — the Spinner→content swap must not drag the
+  // footer through the viewport (Wave 3 CLS pattern).
+  if (loading) {
+    return (
+      <div className="min-h-screen" aria-busy="true">
+        <Spinner />
+      </div>
+    );
+  }
   if (error || !data?.pro) {
     return <EmptyState title="پروفایل یافت نشد" description="این متخصص در دسترس نیست یا حذف شده است." />;
   }
@@ -184,18 +217,23 @@ export default function ProProfile({ slug }: { slug: string }) {
 
       {/* Bio */}
       {pro.bioFull && (
-        <section className="py-8" aria-labelledby="bio-heading">
-          <h2 className="mb-3 text-lg font-bold" id="bio-heading">درباره {pro.title}</h2>
-          <p className="rounded-xl border bg-card p-6 text-sm leading-8 text-foreground/90 whitespace-pre-line">
+        <DatumSection
+          index={sectionNo.bio}
+          title={`درباره ${pro.title}`}
+        >
+          <p className="accent-top whitespace-pre-line rounded-2xl border bg-card p-6 text-sm leading-8 text-foreground/90 shadow-soft md:p-8">
             {pro.bioFull}
           </p>
-        </section>
+        </DatumSection>
       )}
 
       {/* Portfolio */}
       {pro.projects.length > 0 && (
-        <section className="pb-8" aria-labelledby="portfolio-heading">
-          <h2 className="mb-4 text-lg font-bold" id="portfolio-heading">نمونه‌کارها</h2>
+        <DatumSection
+          index={sectionNo.projects}
+          title="نمونه‌کارها"
+          subtitle="کارهای انجام‌شدهٔ واقعی — پیش و پس از اجرا"
+        >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {pro.projects.map((p) => (
               <article key={p.id} className="overflow-hidden rounded-xl border bg-card shadow-sm">
@@ -220,14 +258,15 @@ export default function ProProfile({ slug }: { slug: string }) {
               </article>
             ))}
           </div>
-        </section>
+        </DatumSection>
       )}
 
       {/* Reviews */}
-      <section className="pb-8" aria-labelledby="reviews-heading">
-        <h2 className="mb-4 text-lg font-bold" id="reviews-heading">
-          نظرات کاربران {pro.ratingCount > 0 && <span className="text-sm font-medium text-muted-foreground">({toFa(pro.ratingCount)} نظر تأییدشده)</span>}
-        </h2>
+      <DatumSection
+        index={sectionNo.reviews}
+        title="نظرات کاربران"
+        subtitle={pro.ratingCount > 0 ? `${toFa(pro.ratingCount)} نظر تأییدشده` : undefined}
+      >
         {pro.reviews.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {pro.reviews.map((r) => (
@@ -257,23 +296,21 @@ export default function ProProfile({ slug }: { slug: string }) {
         ) : (
           <EmptyState title="هنوز نظری تأیید نشده است" description="اولین نفری باشید که پس از ثبت درخواست و انجام کار، نظر می‌دهد." />
         )}
-      </section>
+      </DatumSection>
 
       {/* Related posts */}
       {pro.relatedPosts.length > 0 && (
-        <section className="pb-12" aria-labelledby="related-heading">
-          <h2 className="mb-4 text-lg font-bold" id="related-heading">
-            <span className="inline-flex items-center gap-2">
-              <FileText className="h-5 w-5 text-primary" aria-hidden />
-              مقالات مرتبط با {pro.categoryName}
-            </span>
-          </h2>
+        <DatumSection
+          index={sectionNo.related}
+          title={`مقالات مرتبط با ${pro.categoryName}`}
+          className="pb-16"
+        >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {pro.relatedPosts.map((p) => (
               <PostCard key={p.slug} post={p} />
             ))}
           </div>
-        </section>
+        </DatumSection>
       )}
 
       {/* Info note */}

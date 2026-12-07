@@ -32,10 +32,13 @@ const TABS = [
 export default function ProDashboard({ sub }: { sub: string }) {
   const { data, loading, reload } = useFetch<ProPanel>("/api/panel");
 
+  // Viewport-tall loading shell (Wave 3 CLS pattern).
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-8">
-        <ProDashboardSkeleton />
+      <div className="min-h-screen" aria-busy="true">
+        <div className="mx-auto max-w-6xl px-4 py-8">
+          <ProDashboardSkeleton />
+        </div>
       </div>
     );
   }

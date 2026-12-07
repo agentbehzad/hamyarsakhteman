@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { maskPhone } from "@/lib/format";
 import { CategoryCascader, CategoryPathSummary } from "@/components/site/category-cascader";
+import { CitySelect } from "@/components/site/city-select";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -235,7 +236,7 @@ export function RequestView() {
 }
 
 function RequestFormInner() {
-  const { data: bootstrap, loading: bootLoading } = useBootstrap();
+  const { loading: bootLoading } = useBootstrap();
   const route = useRoute();
   const proSlug = route.query.get("pro");
   const categoryParam = route.query.get("category");
@@ -394,14 +395,15 @@ function RequestFormInner() {
         {!proSlug && (
           <div>
             <label className="mb-1.5 block text-sm font-medium" htmlFor="req-city">شهر پروژه</label>
-            <Select value={citySlug} onValueChange={setCitySlug}>
-              <SelectTrigger id="req-city" className="w-full"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {bootstrap.cities.map((c) => (
-                  <SelectItem key={c.id} value={c.slug}>{c.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {/* Location selector (Wave 2 t2): single-choice CitySelect — no
+                "همه" option, cities come from the bootstrap context. */}
+            <CitySelect
+              id="req-city"
+              value={citySlug}
+              onValueChange={setCitySlug}
+              includeAll={false}
+              placeholder="شهر پروژه"
+            />
           </div>
         )}
 

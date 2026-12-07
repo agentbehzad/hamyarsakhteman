@@ -24,7 +24,7 @@ import Link, { navigate } from "@/lib/router";
 import { useBootstrap } from "@/components/site/bootstrap-context";
 import { ProCard, PostCard, ProjectCard } from "@/components/site/cards";
 import {
-  CardSkeletonGrid, CategoryIcon, JsonLd, LEVEL_CHIP, LEVEL_LABELS_FA,
+  CardSkeletonGrid, CategoryIcon, DatumSection, JsonLd, LEVEL_CHIP, LEVEL_LABELS_FA,
   MotionSection, Spinner, StatCounter, TarazPlate,
 } from "@/components/site/shared";
 import { CategoryCascader } from "@/components/site/category-cascader";
@@ -144,43 +144,8 @@ function renderHeroTitle(title: string): React.ReactNode {
   );
 }
 
-// ------------------------------------------------------------------ datum section header
-
-/** Numbered editorial section header — amber index plate + hairline rule (D-007). */
-function DatumSection({
-  index, title, subtitle, action, delay = 0, className = "py-12 md:py-14", children,
-}: {
-  index: number;
-  title: string;
-  subtitle?: string;
-  action?: React.ReactNode;
-  delay?: number;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <MotionSection className={className} delay={delay}>
-      <div className="mx-auto max-w-7xl px-4">
-        <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-hairline pb-5">
-          <span
-            aria-hidden
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-black text-accent-foreground"
-          >
-            {toFa(index)}
-          </span>
-          <div className="min-w-0 flex-1 basis-56">
-            <h2 className="text-xl font-extrabold leading-8 text-foreground md:text-2xl">{title}</h2>
-            {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
-          </div>
-          {action && <div className="shrink-0">{action}</div>}
-        </div>
-        {children}
-      </div>
-    </MotionSection>
-  );
-}
-
 // ------------------------------------------------------------------ sector cards
+// (DatumSection lives in site/shared — shared sheet-numbering language.)
 
 function SectorCards({ type }: { type: "service" | "material" }) {
   const { data, loading } = useBootstrap();

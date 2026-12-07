@@ -410,3 +410,42 @@ export function TarazPlate({ className }: { className?: string }) {
     </svg>
   );
 }
+
+// ---------------------------------------------------------------- datum section header
+// Wave 3: numbered editorial section header — amber index plate + hairline rule
+// (D-007). Moved here from the home rebuild so hub/category/editorial pages
+// share one sheet-numbering language. Index numbers restart per page, like
+// drawing sheets.
+
+export function DatumSection({
+  index, title, subtitle, action, delay = 0, className = "py-12 md:py-14", children,
+}: {
+  index: number;
+  title: string;
+  subtitle?: string;
+  action?: React.ReactNode;
+  delay?: number;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <MotionSection className={className} delay={delay}>
+      <div className="mx-auto max-w-7xl px-4">
+        <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-hairline pb-5">
+          <span
+            aria-hidden
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-black text-accent-foreground"
+          >
+            {toFa(index)}
+          </span>
+          <div className="min-w-0 flex-1 basis-56">
+            <h2 className="text-xl font-extrabold leading-8 text-foreground md:text-2xl">{title}</h2>
+            {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+          </div>
+          {action && <div className="shrink-0">{action}</div>}
+        </div>
+        {children}
+      </div>
+    </MotionSection>
+  );
+}

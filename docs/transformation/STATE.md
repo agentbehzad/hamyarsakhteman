@@ -7,10 +7,10 @@
 
 - **Phase**: BUILD (OMEGA ∞ v3 nested master prompt — supersedes v2; waves 0–3
   executed under v2 remain valid)
-- **Wave**: 4 complete (2026-12-07) — pros directory rebuilt (FIND stage,
-  editorial TARAZ surface) + pro-profile enhanced + loading shells aligned;
-  5/5 files blob-converged (see `evidence/wave-4.md`). Next: Wave 5 (request
-  engine rebuild, REQUEST stage).
+- **Wave**: 5 tranche 1 complete (2026-12-07) — request engine rebuilt
+  (REQUEST stage, editorial TARAZ surface) + pre-existing deep-link prefill
+  defect fixed; 1/1 file blob-converged (see `evidence/wave-5.md`). Next:
+  Wave 5 tranche 2 (closeout Lighthouse probe), then Wave 6 (R1 test/CI).
 - **Branch**: `transform/omega-v2` (created from `main`)
 - **Base commit SHA**: `ca409917dda87e8adc691c82c2e464f531ccd97a`
 - **Remote head after Wave 1**: `824664c79f27ac129c64575f66507865188146cd`
@@ -42,6 +42,10 @@
   `dashboard-pro.tsx` `247435a0…`, `dashboard-user.tsx` `7140e7cc…` — see
   `evidence/wave-4.md` convergence table). Local HEAD `4d44b52`. Docs
   closeout commits follow.
+- **Remote head after Wave 5 t1**: `a2db91d0ece3290d7f16f40d66f59570ee6fadb8`
+  (2026-12-07) — **1/1 t1 code file blob-converged** (`static.tsx`
+  `fd45a454` — see `evidence/wave-5.md` convergence record). Local HEAD
+  `d47a585`. Docs closeout commits follow.
 - **Repo**: `agentbehzad/hamyarsakhteman` (private)
 - **Local mirror**: `/home/z/my-project`, branch `main`, byte-converged with remote
   (verified 2026-12-06 via blob-SHA probes: `docs/` 11/11, `src/lib/` 18/18,
@@ -135,16 +139,32 @@
   44/0/0 sync 0, 35/35 overflow sweep 0 across 7 viewports × 5 routes, flows
   verified, warm Lighthouse LCP 1.2 s / CLS 0 — dev-lab); 5/5 files
   blob-converged. See `docs/transformation/evidence/wave-4.md`.
+- Wave 5 tranche 1 (2026-12-07): **request engine rebuild** (fate matrix:
+  request = Rebuild) — editorial REQUEST surface on the Datum Grid (static
+  H1 = LCP), 8-stage journey rail (REQUEST = amber datum), numbered
+  DatumSections (۰۱ کارفرما / ۰۲ خدمت و شهر / ۰۳ توضیح و ثبت), tracking-code
+  issuance moment as an amber datum plate (ink text on #F2A413, D-005) with
+  honest CONNECT-stage expectations (تماس متخصص / بازدید و قیمت / ثبت نظر با
+  کد), viewport-tall CardSkeletonGrid loading shell. All data behavior
+  preserved (`/api/leads` payload + Zod + rate limit untouched, tracking
+  code, `/dashboard/leads` handoff, form ids, native validation).
+  **Pre-existing deep-link defect caught & fixed**: direct loads of
+  `#/request?category=…&city=…` lost prefill (hydration server snapshot +
+  mirrored useState); replaced with derived state (`picked ?? route param`)
+  + `slug || null` guards against the radix spontaneous `onChange("")`.
+  Gates green (tsc, eslint, contrast 44/0/0 sync 0, overflow 0 × 7
+  viewports, console 0, footer flush, dark tokens); flows verified (client
+  guard toast, category+city deep link → tracking ۶۱۰۷۸۴, pro deep link →
+  prefill card → tracking ۵۴۶۸۳۱, palette entry, dark mode); 1/1 file
+  blob-converged. See `docs/transformation/evidence/wave-5.md`.
 
 ## In progress
 
-- Wave 5 planning (under v3 `PROMPT_V3_NESTED.md`): request engine rebuild
-  (REQUEST stage, fate matrix: request = Rebuild) — editorial REQUEST
-  surface on TARAZ tokens: numbered DatumSections, honest CONNECT-stage
-  expectations copy, tracking-code issuance moment; preserve the Zod
-  contract, rate limit and lead-creation behavior; deep links
-  `#/request?pro=…` (profile CTA) and `#/request?category=…&city=…`
-  (category pages) must keep working.
+- Wave 5 tranche 2 (closeout, under v3 `PROMPT_V3_NESTED.md` NODE 2.4):
+  Lighthouse headless probe on the rebuilt request surface (form + success
+  states; dev-lab numbers), production INP/LCP verdict deferred to the
+  approval-gated deploy as standing policy. Then Wave 6 opens with the R1
+  test/CI tranche.
 
 ## Blocked
 
@@ -173,21 +193,23 @@ See `docs/DESIGN_DECISIONS.md` (D-001 … D-010). Highlights:
 ## Known failures
 
 - Pre-existing: production build not runnable in sandbox (see Blocked).
-- New (introduced by this transformation): none as of Wave 4 t1. Incident
-  note: the sandbox dev DB was found wiped at t2 start (empty
-  categories/cities) — restored by re-running the documented seeds
-  (`db:seed` + `db:seed:demo`, D-010 guarded). No data loss beyond demo rows;
-  real config is seed-defined and idempotent.
+- New (introduced by this transformation): none as of Wave 5 t1. Incident
+  notes: (a) sandbox dev DB wiped at Wave 3 t2 start — restored by the
+  documented seeds (no data loss beyond demo rows); (b) Wave 5 t1 session:
+  dev server died once without a logged error (restarted, DB intact) and a
+  turbopack stale `?id=` module endpoint served old builds to the browser
+  mid-debugging (diagnosed via stack probe; resolved by the restart) —
+  environment tooling, not app code; details in `evidence/wave-5.md`.
 
 ## Next three actions
 
-1. Wave 5 tranche 1 (under `PROMPT_V3_NESTED.md`): request engine rebuild
-   (`RequestView`) — editorial REQUEST surface on TARAZ tokens: numbered
-   sections, honest CONNECT-stage expectations, tracking-code issuance
-   moment; preserve the Zod contract + rate limit + lead-creation behavior
-   and all deep links.
-2. Wave 5 t1 gate: tsc + eslint + contrast + 7-viewport sweep + flows
-   (form validation errors, pro/category/city deep links, tracking-code
-   display, palette entry).
-3. Commit → MCP push → probe SHAs → update STATE → Persian report; keep the
-   loading-shell CLS pattern in scope for every touched view.
+1. Wave 5 tranche 2 (closeout): Lighthouse headless probe on the rebuilt
+   request surface — LCP/CLS dev-lab numbers appended to
+   `evidence/wave-5.md`; fix any regression at the root; keep the
+   viewport-tall shell pattern in scope for every touched view.
+2. Wave 6 tranche 1 (R1, own tranche per NODE 2.5): minimal Vitest suite
+   (server policy, lifecycle transitions, Zod contracts) + GitHub Actions PR
+   workflow (`tsc --noEmit`, `eslint .`, `check:contrast`, tests); never
+   mixed into UI waves.
+3. Wave 6 t1 gate: tests green locally, CI workflow file reviewed;
+   commit → MCP push → probe SHAs → update STATE → Persian report.

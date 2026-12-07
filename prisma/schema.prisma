@@ -87,6 +87,7 @@ model Pro {
   viewCount         Int       @default(0)
   plan              String    @default("free") // 'free' | 'pro'
   isActive          Boolean   @default(true)
+  isDemo            Boolean   @default(false) // demo seed flag — excluded from production queries (D-010)
   leads             Lead[]
   reviews           Review[]
   projects          Project[]
@@ -135,6 +136,7 @@ model Review {
   rating     Int // 1..5
   comment    String
   isApproved Boolean   @default(false)
+  isDemo     Boolean   @default(false) // demo seed flag — excluded from production queries (D-010)
   createdAt  DateTime  @default(now())
 
   @@index([proId, isApproved])
@@ -155,6 +157,7 @@ model Project {
   afterImage  String?
   galleryJson String    @default("[]")
   isPublished Boolean   @default(true)
+  isDemo      Boolean   @default(false) // demo seed flag — excluded from production queries (D-010)
   createdAt   DateTime  @default(now())
 
   @@index([isPublished, createdAt])
@@ -174,6 +177,7 @@ model Post {
   seoDescription String?
   published      Boolean   @default(false)
   publishedAt    DateTime?
+  isDemo         Boolean   @default(false) // demo seed flag — excluded from production queries (D-010)
   createdAt      DateTime  @default(now())
 
   @@index([published, publishedAt])
@@ -192,6 +196,7 @@ model MaterialProduct {
   image       String?
   brand       String?
   isActive    Boolean  @default(true)
+  isDemo      Boolean  @default(false) // demo seed flag — excluded from production queries (D-010)
   sellerId    String
   seller      Pro      @relation(fields: [sellerId], references: [id])
   categoryId  String

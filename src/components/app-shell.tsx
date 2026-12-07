@@ -24,6 +24,7 @@ import UserDashboard from "./site/views/dashboard-user";
 import ProDashboard from "./site/views/dashboard-pro";
 import AdminPanel from "./site/views/admin";
 import DesignSystemView from "./site/views/design-system";
+import { CommandPalette } from "./site/command-palette";
 import { HardHat } from "lucide-react";
 
 function NotFoundView() {
@@ -130,6 +131,7 @@ export default function AppShell() {
         <BootstrapProvider>
           <div className="flex min-h-screen flex-col">
             <Router />
+            <CommandPalette />
           </div>
         </BootstrapProvider>
       </AuthProvider>

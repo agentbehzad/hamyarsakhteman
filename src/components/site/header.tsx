@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useSyncExternalStore } from "react";
-import { Menu, Phone, LayoutDashboard, LogOut, Shield, ChevronDown, ShoppingCart } from "lucide-react";
+import { Menu, Phone, LayoutDashboard, LogOut, Shield, ChevronDown, ShoppingCart, Search } from "lucide-react";
 import Link, { useRoute } from "@/lib/router";
 import { useAuth } from "@/lib/auth-context";
 import { useCart, cartCount } from "@/lib/cart-store";
@@ -209,6 +209,10 @@ export function Header() {
               className="relative"
               onMouseEnter={() => setMega(p.type)}
               onMouseLeave={() => setMega((m) => (m === p.type ? null : m))}
+              onKeyDown={(e) => {
+                // Wave 2 a11y: Escape closes the open mega panel from anywhere inside it.
+                if (e.key === "Escape" && mega === p.type) setMega(null);
+              }}
             >
               <Button
                 type="button"
@@ -257,6 +261,18 @@ export function Header() {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
+          {/* Command palette trigger — opens the global ⌘K dialog (Wave 2).
+              hidden below sm: the mobile sheet carries the same action. */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="hidden h-9 w-9 text-muted-foreground hover:text-foreground sm:inline-flex"
+            aria-label="جستجو و ناوبری (Ctrl+K)"
+            onClick={() => window.dispatchEvent(new Event("hs-cmdk-toggle"))}
+          >
+            <Search className="h-4.5 w-4.5" aria-hidden />
+          </Button>
           {/* Cart entry — copper marketplace identity, hydration-safe badge */}
           <CartButton />
           {data.settings?.site_phone && (
@@ -339,6 +355,16 @@ export function Header() {
                 </p>
               </div>
               <nav className="mt-1 flex flex-col gap-1" aria-label="منوی موبایل">
+                {/* Wave 2: mobile entry to the command palette (trigger is hidden below sm) */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => { setOpen(false); window.dispatchEvent(new Event("hs-cmdk-toggle")); }}
+                  className="h-auto justify-start rounded-lg px-3 py-2.5 text-start text-sm font-medium text-foreground"
+                >
+                  <Search className="me-2 h-4 w-4" aria-hidden />
+                  جستجو و ناوبری
+                </Button>
                 <p className="mt-1 px-3 text-[11px] font-bold text-muted-foreground">دسته‌بندی‌ها</p>
                 {PANELS.map((p) => (
                   <div key={p.href}>

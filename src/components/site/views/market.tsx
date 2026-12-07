@@ -24,6 +24,7 @@ import { useRoute, navigate } from "@/lib/router";
 import { api } from "@/lib/api";
 import { useFetch } from "@/components/site/use-fetch";
 import { useBootstrap } from "@/components/site/bootstrap-context";
+import { CitySelect } from "@/components/site/city-select";
 import { Spinner, EmptyState } from "@/components/site/shared";
 import { toFa, faNum, money, faDate } from "@/lib/format";
 import { useCart } from "@/lib/cart-store";
@@ -177,7 +178,6 @@ const SORTS = [
 export function MarketView() {
   const route = useRoute();
   const { data: boot } = useBootstrap();
-  const cities = boot.cities;
   const categories = boot.categories;
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
@@ -281,17 +281,14 @@ export function MarketView() {
           ))}
         </nav>
 
-        {/* filters */}
+        {/* filters — city via the shared CitySelect pattern (Wave 2 t2) */}
         <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 shadow-soft">
-          <Select value={city} onValueChange={(v) => setParam("city", v === "all" ? "" : v)}>
-            <SelectTrigger className="w-40" aria-label="انتخاب شهر"><SelectValue placeholder="شهر" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">همه شهرها</SelectItem>
-              {cities.map((c) => (
-                <SelectItem key={c.id} value={c.slug}>{c.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <CitySelect
+            value={city || "all"}
+            onValueChange={(v) => setParam("city", v === "all" ? "" : v)}
+            className="w-40"
+            ariaLabel="انتخاب شهر"
+          />
           <Select value={sort} onValueChange={(v) => setParam("sort", v)}>
             <SelectTrigger className="w-36" aria-label="ترتیب نمایش"><SelectValue /></SelectTrigger>
             <SelectContent>
